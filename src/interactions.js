@@ -51,58 +51,69 @@
   });
 
   const mark = $('.hero-mark');
-  const motion = $('#motion');
-  const slides = $$('.statement');
-  let index = 0;
+  const caption = $('#caption');
+  const first = $('#caption span'), last = $('#caption em');
+  const descriptions = $$('.descriptions p');
+  const gap = document.documentElement.lang === 'en' ? ' ' : '';
+  let index = 0, timer, visible = false, paused = false;
+  let erasing = false, count = 0;
+  const hold = 4800;
 
-  function setMotionAction(action) {
-    motion.dataset.state = action;
-    motion.setAttribute('aria-label', motion.dataset[action]);
-    motion.hidden = motionPreference.matches;
-    mark.classList.toggle('paused', action === 'play');
+  function renderCaption() {
+    const {first:lead, last:tail} = descriptions[index].dataset;
+    first.textContent = lead.slice(0,count);
+    last.textContent = count > lead.length ? gap + tail.slice(0,count-lead.length) : '';
   }
-  function replay() {
-    if (motionPreference.matches) return;
-    mark.classList.remove('entered');
-    // Commit the undrawn state before restarting all six staggered strokes.
-    void mark.offsetWidth;
-    mark.classList.add('entered');
-    setMotionAction('pause');
+  function selectCaption(next) {
+    index = next;
+    descriptions.forEach((p,i) => {
+      if (i === index) p.removeAttribute('aria-hidden');
+      else p.setAttribute('aria-hidden','true');
+    });
   }
-  setMotionAction('pause');
-  mark.querySelector('path:last-child').addEventListener('animationend', () => setMotionAction('replay'));
-  motion.addEventListener('click', () => {
-    if (motion.dataset.state === 'replay') replay();
-    else setMotionAction(motion.dataset.state === 'pause' ? 'play' : 'pause');
+  function length() {
+    const {first,last} = descriptions[index].dataset;
+    return first.length + last.length;
+  }
+  function tick() {
+    count += erasing ? -1 : 1;
+    if (count === 0) {
+      selectCaption((index+1)%descriptions.length);
+      erasing = false;
+    }
+    renderCaption();
+    const complete = count === length();
+    if (complete) erasing = true;
+    caption.classList.toggle('typing',!complete);
+    timer = setTimeout(tick, complete ? hold : count === 0 ? 220 : erasing ? 36 : 73);
+  }
+  function syncCaption() {
+    clearTimeout(timer);
+    caption.disabled = motionPreference.matches;
+    caption.setAttribute('aria-label',paused ? caption.dataset.play : caption.dataset.pause);
+    caption.classList.remove('typing');
+    count = length();
+    erasing = true;
+    renderCaption();
+    if (!paused && visible && !document.hidden && !motionPreference.matches) {
+      timer = setTimeout(tick,hold);
+    }
+  }
+  caption.addEventListener('click', () => {
+    paused = !paused;
+    syncCaption();
   });
-  motionPreference.addEventListener('change', () => setMotionAction('pause'));
-  // Draw again on returning from another section, respecting an explicit pause.
-  let wasOutside = false;
+  motionPreference.addEventListener('change',syncCaption);
+  document.addEventListener('visibilitychange',syncCaption);
   new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) wasOutside = true;
-    else if (entry.intersectionRatio > .8 && wasOutside) {
-      wasOutside = false;
-      if (!mark.classList.contains('paused')) replay();
-    }
-  }, {threshold:[0,.85]}).observe(mark);
+    visible = entry.isIntersecting;
+    syncCaption();
+  }).observe(caption);
+  // Restart the drawing when returning to the top from another section.
+  new IntersectionObserver(([entry]) => {
+    mark.classList.toggle('entered',entry.isIntersecting);
+  }).observe(mark);
 
-  function change(direction) {
-    slides[index].inert = true;
-    slides[index].setAttribute('aria-hidden','true');
-    index = (index+direction+slides.length)%slides.length;
-    slides[index].inert = false;
-    slides[index].removeAttribute('aria-hidden');
-    $('#current').textContent = '0' + (index+1);
-    $('.progress').style.setProperty('--pos', (index*100)+'%');
-  }
-  $('#prev').addEventListener('click', () => change(-1));
-  $('#next').addEventListener('click', () => change(1));
-  $('.controls').addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      change(e.key === 'ArrowRight' ? 1 : -1);
-    }
-  });
   function swipe(target, action) {
     let start;
     target.addEventListener('touchstart', e => {
@@ -116,9 +127,6 @@
       start = null;
     }, {passive:true});
   }
-  swipe($('.hero'),change);
-  $('.controls').hidden = false;
-
   const photo = $('.tech-photo');
   const inspect = $('#inspect');
   function zoom(active, x = 50, y = 50) {

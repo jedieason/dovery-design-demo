@@ -3,13 +3,13 @@ export const en = {
   description: 'Dovery Design is a Hong Kong design studio creating low-power colour ePaper displays. Explore our approach to sustainability, materials and image processing.',
   home: 'Dovery Design home', skip: 'Skip to content', menu: 'Menu', navigation: 'Main navigation',
   navigationLinks: ['About', 'Sustainability', 'Technology', 'Our work'],
-  contact: 'Get in touch', explore: 'Scroll to explore',
+  contact: 'Get in touch', discover: 'Discover Dovery',
   hero: [
-    ['Design for a', 'lighter world.', 'At Dovery Design, we create colour ePaper displays that use less energy and reduce the need for reprints.', 'Discover Dovery', 'about'],
-    ['Colour in', 'natural light.', 'Our ePaper displays reflect the light around them, giving images the appearance of print.', 'Explore ePaper', 'technology'],
-    ['Still images.', 'Less power.', 'An ePaper panel holds an image without power. See how much energy that can save in a year.', 'Explore the impact', 'sustainability']
+    ['Design for a', 'lighter world.', 'At Dovery Design, we create colour ePaper displays that use less energy and reduce the need for reprints.'],
+    ['Colour in', 'natural light.', 'Our ePaper displays reflect the light around them, giving images the appearance of print.'],
+    ['Still images.', 'Less power.', 'An ePaper panel holds an image without power. See how much energy that can save in a year.']
   ],
-  carousel: 'Dovery design principles', prev: 'Previous scene', next: 'Next scene', pause: 'Pause motion', play: 'Resume motion', replay: 'Replay the Dovery wordmark',
+  carousel: 'Dovery design principles', pause: 'Pause captions', play: 'Resume captions',
   about: 'About Dovery',
   intro: ['What if a display could be as quiet', 'as a page?'],
   aboutCopy: [
@@ -42,13 +42,13 @@ export const zh = {
   description: 'Dovery Design 是香港的設計團隊。我們將工業設計、色彩科學與軟件結合，研發低耗電的彩色電子紙顯示技術，減少日常用電與重複印刷。',
   home: 'Dovery Design 首頁', skip: '跳至主要內容', menu: '選單', navigation: '主要導覽',
   navigationLinks: ['關於我們', '永續設計', '電子紙技術', '設計作品'],
-  contact: '聯絡我們', explore: '向下探索',
+  contact: '聯絡我們', discover: '認識 Dovery',
   hero: [
-    ['用設計，', '為地球減負。', 'Dovery Design 以彩色電子紙設計低耗電顯示器，減少日常用電，也讓一幅幅海報不再需要反覆印刷。', '認識 Dovery', 'about'],
-    ['借自然光，', '呈現色彩。', '電子紙反射周圍的光線，讓影像呈現如紙上油墨般自然的色彩。', '探索電子紙', 'technology'],
-    ['畫面停留，', '耗電更少。', '電子紙更新後，面板無需持續供電便能保留影像。看看一年下來，可以節省多少用電。', '了解節能效益', 'sustainability']
+    ['用設計，', '為地球減負。', 'Dovery Design 以彩色電子紙設計低耗電顯示器，減少日常用電，也讓一幅幅海報不再需要反覆印刷。'],
+    ['借自然光，', '呈現色彩。', '電子紙反射周圍的光線，讓影像呈現如紙上油墨般自然的色彩。'],
+    ['畫面停留，', '耗電更少。', '電子紙更新後，面板無需持續供電便能保留影像。看看一年下來，可以節省多少用電。']
   ],
-  carousel: 'Dovery 設計理念', prev: '上一幅', next: '下一幅', pause: '暫停動態效果', play: '繼續動態效果', replay: '重播 DOVERY 字標動畫',
+  carousel: 'Dovery 設計理念', pause: '暫停輪播文字', play: '繼續輪播文字',
   about: '關於 Dovery', intro: ['如果顯示器也能像一張紙，','靜靜融入生活？'],
   aboutCopy: [
     'Dovery Design 是來自香港的設計團隊。我們設計相框、開發更新畫面的軟件，也研發將相片轉化為細小色點的影像處理技術。',

@@ -53,14 +53,14 @@ try {
       await page.setViewportSize({width,height});
       const result = await page.evaluate(() => {
         const rect = el => el.getBoundingClientRect();
-        const titles = [...document.querySelectorAll('h1 em')].map(rect);
+        const titles = [...document.querySelectorAll('#caption')].map(rect);
         const clash = titles.some(box => box.right>innerWidth+1 || box.left<-1);
         const overflow = document.documentElement.scrollWidth>innerWidth;
         const menu = document.querySelector('nav');
         const navClash = menu.offsetWidth && rect(menu).right > rect(document.querySelector('.tools')).left;
         const mark = rect(document.querySelector('.hero-mark'));
         const copy = rect(document.querySelector('.statements'));
-        const overlap = mark.left < copy.right-1 && mark.top < copy.bottom-1;
+        const overlap = mark.bottom > copy.top || Math.abs(mark.x + mark.width/2 - innerWidth/2)>1;
         const outside = mark.left < 0 || mark.right > innerWidth;
         const button = rect(document.querySelector('#copy'));
         const shape = document.querySelector('#copy svg');
@@ -75,15 +75,10 @@ try {
     }
     await page.setViewportSize({width:390,height:844});
     await accessibility(page);
-    assert.equal(await page.isVisible('#motion'),false);
+    assert.ok(await page.isDisabled('#caption'));
     assert.equal(await page.locator('.hero-mark path').first().evaluate(el => el.getAnimations().length),0);
-    for (const index of ['02','03','01']) {
-      await page.click('#next');
-      assert.equal(await page.textContent('#current'),index);
-      assert.equal(await page.locator('.statement:not([aria-hidden])').count(),1);
-    }
-    await page.click('#prev');
-    assert.equal(await page.getAttribute('.statement:not([aria-hidden]) a','href'),'#sustainability');
+    assert.equal(await page.locator('.controls,.progress,.scroll').count(),0);
+    assert.equal(await page.getAttribute('.primary','href'),'#about');
     await page.click('.menu-toggle');
     await page.keyboard.press('Escape');
     assert.equal(await page.getAttribute('.menu-toggle','aria-expanded'),'false');
@@ -123,20 +118,19 @@ try {
   const letterPaths = root => Array.from(root.querySelectorAll('path'), path => path.getAttribute('d'));
   assert.deepEqual(await hero.evaluate(letterPaths), await fx.locator('.signature').evaluate(letterPaths));
   assert.equal(await hero.locator('path').count(),6);
-  const motionAction = () => fx.getAttribute('#motion','data-state');
-  await fx.waitForFunction(() => {
-    const path = document.querySelector('.hero-mark path');
-    const offset = parseFloat(getComputedStyle(path).strokeDashoffset);
-    return offset > 0 && offset < 1;
-  });
-  await fx.click('#motion');
-  assert.equal(await motionAction(),'play');
-  assert.ok(await hero.evaluate(el=>el.getAnimations({subtree:true}).every(a=>a.playState==='paused')));
-  await fx.click('#motion');
-  await fx.waitForSelector('#motion[data-state="replay"]');
-  await fx.click('#motion');
-  assert.equal(await motionAction(),'pause');
   assert.ok(await hero.evaluate(el=>el.getAnimations({subtree:true}).length===6));
+  const button = fx.locator('.primary');
+  await fx.evaluate(()=>document.fonts.ready);
+  const top = (await button.boundingBox()).y;
+  await fx.waitForSelector('#caption.typing',{timeout:8000});
+  await fx.waitForFunction(()=>document.querySelector('#caption').textContent.trim()==='');
+  assert.equal((await button.boundingBox()).y,top);
+  await fx.waitForFunction(()=>document.querySelector('#caption').textContent.trim()==='Colour in natural light.');
+  assert.equal((await button.boundingBox()).y,top);
+  await fx.click('#caption');
+  assert.equal(await fx.getAttribute('#caption','aria-label'),'Resume captions');
+  await fx.click('#caption');
+  assert.equal(await fx.getAttribute('#caption','aria-label'),'Pause captions');
   await fx.evaluate(()=>document.querySelector('.model').scrollIntoView({behavior:'instant',block:'center'}));
   await fx.waitForFunction(()=> {
     const val = id=>parseFloat(document.getElementById(id).textContent);
@@ -159,7 +153,7 @@ try {
   await fx.waitForFunction(()=>document.getElementById('paper-kwh').textContent==='15.8');
   await fx.waitForTimeout(1600);
   assert.equal(await fx.textContent('#saving'),'91%');
-  console.log('Checked SVG drawing, pause, resume, replay, animated estimates and interruption in local preview');
+  console.log('Checked SVG drawing, caption typing, deletion, pause, resume, animated estimates and interruption in local preview');
   await fx.close();
   const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   checkPage(basic);

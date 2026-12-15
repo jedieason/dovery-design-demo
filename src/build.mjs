@@ -12,9 +12,6 @@ const projects = ['fragrance', 'fashion', 'gallery'];
 const line = '<path d="M3 12h18m-8-8 8 8-8 8"/>';
 const symbols = {
   right: line, left: line, up: line, down: line, diagonal: line,
-  pause: '<path d="M8 5v14m8-14v14" stroke-width="3"/>',
-  play: '<path d="M6 4l13 8-13 8z" fill="currentColor"/>',
-  replay: '<path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/>',
   globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>',
   copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>',
   magnify: '<circle cx="10.4" cy="10.4" r="7.3"/><path d="M16 16l5.6 5.6M7.4 10.4h6"/><path class="vertical" d="M10.4 7.4v6"/>',
@@ -64,7 +61,7 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
       </nav>
       <div class="tools">
         <a class="lang" href="${other}" aria-label="${t.switchLabel}" hreflang="${chinese?'en':'zh-Hant'}">${icon('globe')}<span>${chinese?'EN':'繁中'}</span></a>
-        <a class="pill contact-link" href="#contact">${t.contact}${icon('diagonal')}</a>
+        <a class="contact-link" href="#contact">${t.contact}${icon('diagonal')}</a>
         <button class="menu-toggle" aria-label="${t.menu}" aria-controls="menu" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
@@ -72,22 +69,15 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
   <main id="main">
     <section class="hero" aria-label="${t.carousel}">
       <div class="wrap opening">
-        <div class="statements" aria-live="polite" aria-atomic="true">
-          ${t.hero.map(([line,em,body,cta,id],i)=>`<div class="statement"${i?' inert aria-hidden="true"':''}>
-            <h1>${line}<em>${em}</em></h1>
-            <p>${body}</p>
-            <a class="pill primary" href="#${id}">${cta}${icon('down')}</a>
-          </div>`).join('\n          ')}
-        </div>
-        <div class="hero-mark wordmark entered" aria-hidden="true">${wordmark}</div>
-        <div class="hero-base">
-          <a class="scroll" href="#about">${icon('down')}${t.explore}</a>
-          <div class="controls" hidden>
-            <button id="motion" type="button" aria-label="${t.pause}" data-play="${t.play}" data-pause="${t.pause}" data-replay="${t.replay}">${icon('pause')}${icon('play')}${icon('replay')}</button>
-            <div class="counter" aria-hidden="true"><span id="current">01</span><span class="progress"></span>03</div>
-            <button class="circle" id="prev" aria-label="${t.prev}">${icon('left')}</button>
-            <button class="circle" id="next" aria-label="${t.next}">${icon('right')}</button>
+        <h1 class="hero-mark wordmark entered" aria-label="Dovery Design">${wordmark}</h1>
+        <div class="statements">
+          <button id="caption" type="button" data-play="${t.play}" data-pause="${t.pause}" aria-label="${t.pause}" disabled>
+            <span aria-hidden="true">${t.hero[0][0]}</span><em aria-hidden="true">${chinese?'':' '}${t.hero[0][1]}</em>
+          </button>
+          <div class="descriptions">
+            ${t.hero.map(([first,last,body],i)=>`<p data-first="${first}" data-last="${last}"${i?' aria-hidden="true"':''}><span class="sr-only">${first} ${last} </span>${body}</p>`).join('\n            ')}
           </div>
+          <a class="pill primary" href="#about">${t.discover}${icon('down')}</a>
         </div>
       </div>
     </section>

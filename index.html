@@ -35,7 +35,7 @@
       </nav>
       <div class="tools">
         <a class="lang" href="./zh/index.html" aria-label="Switch to Traditional Chinese" hreflang="zh-Hant"><svg class="ic globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><span>繁中</span></a>
-        <a class="pill contact-link" href="#contact">Get in touch<svg class="ic diagonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+        <a class="contact-link" href="#contact">Get in touch<svg class="ic diagonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
         <button class="menu-toggle" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
@@ -43,24 +43,7 @@
   <main id="main">
     <section class="hero" aria-label="Dovery design principles">
       <div class="wrap opening">
-        <div class="statements" aria-live="polite" aria-atomic="true">
-          <div class="statement">
-            <h1>Design for a<em>lighter world.</em></h1>
-            <p>At Dovery Design, we create colour ePaper displays that use less energy and reduce the need for reprints.</p>
-            <a class="pill primary" href="#about">Discover Dovery<svg class="ic down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
-          </div>
-          <div class="statement" inert aria-hidden="true">
-            <h1>Colour in<em>natural light.</em></h1>
-            <p>Our ePaper displays reflect the light around them, giving images the appearance of print.</p>
-            <a class="pill primary" href="#technology">Explore ePaper<svg class="ic down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
-          </div>
-          <div class="statement" inert aria-hidden="true">
-            <h1>Still images.<em>Less power.</em></h1>
-            <p>An ePaper panel holds an image without power. See how much energy that can save in a year.</p>
-            <a class="pill primary" href="#sustainability">Explore the impact<svg class="ic down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
-          </div>
-        </div>
-        <div class="hero-mark wordmark entered" aria-hidden="true"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="55 369 670 128" shape-rendering="geometricPrecision">
+        <h1 class="hero-mark wordmark entered" aria-label="Dovery Design"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="55 369 670 128" shape-rendering="geometricPrecision">
   <title>Dovery wordmark</title>
   <g fill="none" stroke="#2B4670" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
     <path pathLength="1" d="M69.5 383.5 H94.5 A49 49 0 0 1 94.5 481.5 H69.5"/>
@@ -71,15 +54,17 @@
     <path pathLength="1" d="M643.5 383.5 L686 432.5 L728.5 383.5 M686 432.5 V481.5" transform="translate(-19 0)"/>
   </g>
 </svg>
-</div>
-        <div class="hero-base">
-          <a class="scroll" href="#about"><svg class="ic down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>Scroll to explore</a>
-          <div class="controls" hidden>
-            <button id="motion" type="button" aria-label="Pause motion" data-play="Resume motion" data-pause="Pause motion" data-replay="Replay the Dovery wordmark"><svg class="ic pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg><svg class="ic play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg><svg class="ic replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/></svg></button>
-            <div class="counter" aria-hidden="true"><span id="current">01</span><span class="progress"></span>03</div>
-            <button class="circle" id="prev" aria-label="Previous scene"><svg class="ic left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
-            <button class="circle" id="next" aria-label="Next scene"><svg class="ic right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+</h1>
+        <div class="statements">
+          <button id="caption" type="button" data-play="Resume captions" data-pause="Pause captions" aria-label="Pause captions" disabled>
+            <span aria-hidden="true">Design for a</span><em aria-hidden="true"> lighter world.</em>
+          </button>
+          <div class="descriptions">
+            <p data-first="Design for a" data-last="lighter world."><span class="sr-only">Design for a lighter world. </span>At Dovery Design, we create colour ePaper displays that use less energy and reduce the need for reprints.</p>
+            <p data-first="Colour in" data-last="natural light." aria-hidden="true"><span class="sr-only">Colour in natural light. </span>Our ePaper displays reflect the light around them, giving images the appearance of print.</p>
+            <p data-first="Still images." data-last="Less power." aria-hidden="true"><span class="sr-only">Still images. Less power. </span>An ePaper panel holds an image without power. See how much energy that can save in a year.</p>
           </div>
+          <a class="pill primary" href="#about">Discover Dovery<svg class="ic down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
         </div>
       </div>
     </section>
