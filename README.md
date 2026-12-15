@@ -15,7 +15,7 @@ For a local server, run `npm run dev` with Node.js 20+ and Python 3 installed. O
 - [src/content.mjs](src/content.mjs) contains English and Traditional Chinese copy.
 - [src/build.mjs](src/build.mjs) renders both pages and assembles the interaction script.
 - [site.css](site.css) controls layout, typography, navigation and motion.
-- The opening and footer share the original [DOVERY wordmark](assets/dovery.svg). CSS draws its six paths in sequence. The captions type and erase automatically. Select the text to pause or resume. Reduced motion keeps the full wordmark and first caption visible.
+- The opening features the original [DOVERY wordmark](assets/dovery.svg). CSS draws its six paths in sequence. The captions type and erase automatically. Select the text to pause or resume. Reduced motion keeps the full wordmark and first caption visible.
 - [src/interactions.js](src/interactions.js) handles navigation, animation timing, image inspection, the energy comparison and gallery.
 - After editing source files, run `npm run build` and commit the updated HTML and `site.js` along with the source.
 

@@ -194,7 +194,7 @@
       observer.unobserve(entry.target);
     }
   }, {threshold:0.05});
-  $$('.reveal,.signature').forEach(element => reveals.observe(element));
+  $$('.reveal').forEach(element => reveals.observe(element));
 
   const changes = $('#changes');
   const savingNumber = $('#saving');

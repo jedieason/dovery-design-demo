@@ -7,7 +7,7 @@ const wordmark = readFileSync('assets/dovery.svg','utf8')
   .replace('<svg ', '<svg aria-hidden="true" ')
   .replace(/<path id="[A-Z]"/g, '<path pathLength="1"');
 const ids = ['about', 'sustainability', 'technology', 'work'];
-const techImages = ['pigments', 'iris', 'perceptone'];
+const techImages = ['pigments', 'iris', 'brushwork'];
 const projects = ['fragrance', 'fashion', 'gallery'];
 const line = '<path d="M3 12h18m-8-8 8 8-8 8"/>';
 const symbols = {
@@ -160,7 +160,6 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
       </div>
       <address><strong>Dovery Design Limited</strong><br>${t.address}</address>
     </div>
-    <a class="signature wordmark" href="#top" aria-label="${t.home}">${wordmark}</a>
     <div class="end"><span>© ${new Date().getUTCFullYear()} Dovery Design Limited</span><a href="#top">${t.back} ${icon('up')}</a></div>
   </footer>
 </body>

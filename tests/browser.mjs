@@ -115,8 +115,7 @@ try {
   await fx.goto(home);
   assert.equal(await fx.locator('canvas').count(),0);
   const hero = fx.locator('.hero-mark');
-  const letterPaths = root => Array.from(root.querySelectorAll('path'), path => path.getAttribute('d'));
-  assert.deepEqual(await hero.evaluate(letterPaths), await fx.locator('.signature').evaluate(letterPaths));
+  assert.equal(await fx.locator("footer .wordmark").count(), 0);
   assert.equal(await hero.locator('path').count(),6);
   assert.ok(await hero.evaluate(el=>el.getAnimations({subtree:true}).length===6));
   const button = fx.locator('.primary');

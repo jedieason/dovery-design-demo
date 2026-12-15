@@ -25,7 +25,7 @@ export const en = {
   chapters: [
     ['Reflected light', 'Like a sheet of paper, the surface reflects the light in the room. The image softens at dusk and brightens by a window, without a backlight.', 'A close view of a matte ePaper surface in a wood frame'],
     ['Six base colours', 'An electric field moves particles of four different inks. The E Ink Spectra™ 6 panels we use combine them to produce six base colours, including the reds and yellows that give this bottle its amber tone.', 'Photograph of an amber perfume bottle as it appears on an ePaper panel'],
-    ['PercepTone®', 'We developed PercepTone® to translate a photograph into a pattern of tiny pigment dots. The eye blends them into smooth gradients, while fine details like leaves and brushstrokes stay distinct.', 'Macro photograph of pigment dots on a colour ePaper panel']
+    ['PercepTone®', 'We developed PercepTone® to translate a photograph into a pattern of tiny pigment dots. The eye blends them into smooth gradients, while fine details like leaves and brushstrokes stay distinct.', 'A painting of two figures resting beside haystacks on a wood-framed ePaper display']
   ],
   work: 'Our work', projectName: 'Inkoo Life', projectCopy: 'Inkoo Life is our collection of wireless colour ePaper frames. The same frame can show a seasonal campaign in a boutique or a favourite painting at home.', projectLink: 'Visit Inkoo Life',
   spaces: 'See Inkoo Life in context', scenes: [
@@ -63,7 +63,7 @@ export const zh = {
   chapters: [
     ['反射環境光', '電子紙像普通紙張一樣反射環境光。靠近窗邊時畫面自然明亮，日落時則變得柔和，全程無需背光。', '木框中的霧面電子紙特寫'],
     ['六種基礎色彩', '我們使用的 E Ink Spectra™ 6 面板以電場控制四種電子墨水的微粒，組合出六種基礎色彩。以這張香水照片為例，紅色與黃色的搭配，讓瓶身呈現溫潤的琥珀色。', '實拍電子紙上呈現的琥珀色香水瓶'],
-    ['PercepTone®', '我們自家研發的 PercepTone® 影像處理技術，將照片轉化為細小色點。人眼會把它們融合成平滑的漸層，同時保留葉片和筆觸的細節。','彩色電子紙上顏料微粒的微距照片']
+    ['PercepTone®', '我們自家研發的 PercepTone® 影像處理技術，將照片轉化為細小色點。人眼會把它們融合成平滑的漸層，同時保留葉片和筆觸的細節。','木框電子紙展示兩人在乾草堆旁午睡的畫作']
   ],
   work: '設計作品', projectName: 'Inkoo Life', projectCopy: '我們的彩色電子紙相框系列，將設計理念帶到香水專櫃、時裝店與家居空間。透過無線更新，同一個相框就能展現不同風景。', projectLink: '前往 Inkoo Life',
   spaces: '探索 Inkoo Life 的使用場景', scenes: [
