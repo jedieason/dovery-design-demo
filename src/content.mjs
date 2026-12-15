@@ -9,7 +9,7 @@ export const en = {
     ['Colour in', 'natural light.', 'Our ePaper displays reflect the light around them, giving images the appearance of print.', 'Explore ePaper', 'technology'],
     ['Still images.', 'Less power.', 'An ePaper panel holds an image without power. See how much energy that can save in a year.', 'Explore the impact', 'sustainability']
   ],
-  carousel: 'Dovery design principles', prev: 'Previous scene', next: 'Next scene', pause: 'Pause motion', play: 'Resume motion',
+  carousel: 'Dovery design principles', prev: 'Previous scene', next: 'Next scene', pause: 'Pause motion', play: 'Resume motion', replay: 'Replay the Dovery wordmark',
   about: 'About Dovery',
   intro: ['What if a display could be as quiet', 'as a page?'],
   aboutCopy: [
@@ -48,7 +48,7 @@ export const zh = {
     ['借自然光，', '呈現色彩。', '電子紙反射周圍的光線，讓影像呈現如紙上油墨般自然的色彩。', '探索電子紙', 'technology'],
     ['畫面停留，', '耗電更少。', '電子紙更新後，面板無需持續供電便能保留影像。看看一年下來，可以節省多少用電。', '了解節能效益', 'sustainability']
   ],
-  carousel: 'Dovery 設計理念', prev: '上一幅', next: '下一幅', pause: '暫停動態效果', play: '繼續動態效果',
+  carousel: 'Dovery 設計理念', prev: '上一幅', next: '下一幅', pause: '暫停動態效果', play: '繼續動態效果', replay: '重播 DOVERY 字標動畫',
   about: '關於 Dovery', intro: ['如果顯示器也能像一張紙，','靜靜融入生活？'],
   aboutCopy: [
     'Dovery Design 是來自香港的設計團隊。我們設計相框、開發更新畫面的軟件，也研發將相片轉化為細小色點的影像處理技術。',

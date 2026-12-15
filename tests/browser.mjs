@@ -10,7 +10,7 @@ const types = {'.js':'text/javascript', '.css':'text/css', '.html':'text/html',
 const server = createServer(async (req, res) => {
   let path = new URL(req.url, 'http://localhost').pathname;
   if (path.endsWith('/')) path += 'index.html';
-  if (!/^\/(zh\/index\.html|index\.html|site\.(css|js)|ink\.js|assets\/[\w./-]+)$/.test(path)) {
+  if (!/^\/(zh\/index\.html|index\.html|site\.(css|js)|assets\/[\w./-]+)$/.test(path)) {
     res.writeHead(404).end();
     return;
   }
@@ -58,12 +58,25 @@ try {
         const overflow = document.documentElement.scrollWidth>innerWidth;
         const menu = document.querySelector('nav');
         const navClash = menu.offsetWidth && rect(menu).right > rect(document.querySelector('.tools')).left;
-        return {clash,overflow,navClash};
+        const mark = rect(document.querySelector('.hero-mark'));
+        const copy = rect(document.querySelector('.statements'));
+        const overlap = mark.left < copy.right-1 && mark.top < copy.bottom-1;
+        const outside = mark.left < 0 || mark.right > innerWidth;
+        const button = rect(document.querySelector('#copy'));
+        const shape = document.querySelector('#copy svg');
+        const bounds = shape.getBBox();
+        const centre = new DOMPoint(bounds.x+bounds.width/2, bounds.y+bounds.height/2)
+          .matrixTransform(shape.getScreenCTM());
+        const offCentre = Math.abs(centre.x-button.x-button.width/2) > .5 ||
+          Math.abs(centre.y-button.y-button.height/2) > .5;
+        return {clash,overflow,navClash,overlap,outside,offCentre};
       });
       if (Object.values(result).some(Boolean)) problems.push({locale,width,result});
     }
     await page.setViewportSize({width:390,height:844});
     await accessibility(page);
+    assert.equal(await page.isVisible('#motion'),false);
+    assert.equal(await page.locator('.hero-mark path').first().evaluate(el => el.getAnimations().length),0);
     for (const index of ['02','03','01']) {
       await page.click('#next');
       assert.equal(await page.textContent('#current'),index);
@@ -105,32 +118,55 @@ try {
   const fx = await browser.newPage();
   checkPage(fx);
   await fx.goto(home);
-  if (await fx.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
-    await fx.waitForSelector('.art.live');
-    await fx.click('#motion');
-    await fx.waitForSelector('#motion.paused');
-    await fx.click('#motion');
-    await fx.click('#prev');
-    await fx.waitForTimeout(1400);
-    assert.equal(await fx.innerText('#current'),'03');
-    await fx.evaluate(()=>document.querySelector('#ink').getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext());
-    await fx.waitForSelector('.art.live',{state:'detached'});
-    await fx.click('#next');
-    assert.equal(await fx.innerText('#current'),'01');
-    console.log('Checked WebGL animation, pause, transition and context loss');
-  }
+  assert.equal(await fx.locator('canvas').count(),0);
+  const hero = fx.locator('.hero-mark');
+  const letterPaths = root => Array.from(root.querySelectorAll('path'), path => path.getAttribute('d'));
+  assert.deepEqual(await hero.evaluate(letterPaths), await fx.locator('.signature').evaluate(letterPaths));
+  assert.equal(await hero.locator('path').count(),6);
+  const motionAction = () => fx.getAttribute('#motion','data-state');
+  await fx.waitForFunction(() => {
+    const path = document.querySelector('.hero-mark path');
+    const offset = parseFloat(getComputedStyle(path).strokeDashoffset);
+    return offset > 0 && offset < 1;
+  });
+  await fx.click('#motion');
+  assert.equal(await motionAction(),'play');
+  assert.ok(await hero.evaluate(el=>el.getAnimations({subtree:true}).every(a=>a.playState==='paused')));
+  await fx.click('#motion');
+  await fx.waitForSelector('#motion[data-state="replay"]');
+  await fx.click('#motion');
+  assert.equal(await motionAction(),'pause');
+  assert.ok(await hero.evaluate(el=>el.getAnimations({subtree:true}).length===6));
+  await fx.evaluate(()=>document.querySelector('.model').scrollIntoView({behavior:'instant',block:'center'}));
+  await fx.waitForFunction(()=> {
+    const val = id=>parseFloat(document.getElementById(id).textContent);
+    return val('saving')>0 && val('saving')<97 && val('lcd-kwh')>0 && val('lcd-kwh')<181.8 &&
+      val('paper-kwh')>0 && val('paper-kwh')<4.9;
+  });
+  await fx.waitForFunction(()=>document.getElementById('saving').textContent==='97%' &&
+    document.getElementById('lcd-kwh').textContent==='181.8' &&
+    document.getElementById('paper-kwh').textContent==='4.9');
+  await fx.focus('#changes');
+  await fx.keyboard.press('End');
+  await fx.waitForFunction(()=>document.getElementById('paper-kwh').textContent==='15.8');
+  assert.equal(await fx.textContent('#saving'),'91%');
   await fx.goto(new URL('../index.html',import.meta.url).href);
-  if (await fx.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
-    await fx.waitForSelector('.art.live');
-    console.log('Checked direct local file preview');
-  }
+  await fx.waitForSelector('.hero-mark svg');
+  await fx.evaluate(()=>document.querySelector('.model').scrollIntoView({behavior:'instant',block:'center'}));
+  await fx.waitForFunction(()=>parseInt(document.getElementById('saving').textContent)<97);
+  await fx.focus('#changes');
+  await fx.keyboard.press('End');
+  await fx.waitForFunction(()=>document.getElementById('paper-kwh').textContent==='15.8');
+  await fx.waitForTimeout(1600);
+  assert.equal(await fx.textContent('#saving'),'91%');
+  console.log('Checked SVG drawing, pause, resume, replay, animated estimates and interruption in local preview');
   await fx.close();
   const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   checkPage(basic);
   await basic.goto(home);
   assert.ok(await basic.isVisible('nav a'));
   assert.ok(await basic.isVisible('h1'));
-  assert.ok(await basic.isVisible('.still'));
+  assert.ok(await basic.isVisible('.hero-mark svg'));
   await basic.close();
   assert.deepEqual(problems,[]);
   console.log('Accessibility and responsive layout checks passed');

@@ -15,7 +15,7 @@ For a local server, run `npm run dev` with Node.js 20+ and Python 3 installed. O
 - [src/content.mjs](src/content.mjs) contains English and Traditional Chinese copy.
 - [src/build.mjs](src/build.mjs) renders both pages and assembles the interaction script.
 - [site.css](site.css) controls layout, typography, navigation and motion.
-- [ink.js](ink.js) animates the pigment ribbon, colour sheet and DOVERY lettering using WebGL 2. The letter positions come from the original SVG. Local WebP stills cover unavailable graphics contexts. Visitors can pause motion, and the site respects the system’s reduced-motion setting.
+- The opening and footer share the original [DOVERY wordmark](assets/dovery.svg). CSS draws its six paths in sequence. The hero controls let visitors pause, resume and replay the animation.
 - [src/interactions.js](src/interactions.js) handles navigation, animation timing, image inspection, the energy comparison and gallery.
 - After editing source files, run `npm run build` and commit the updated HTML and `site.js` along with the source.
 
@@ -28,11 +28,11 @@ npm test
 npm run test:browser
 ```
 
-The browser checks use a temporary loopback server, Playwright Core, axe-core and a local Chrome installation. Set `CHROME_PATH` to select a different Chromium executable. They cover both languages, layout widths from 320 to 1920 pixels, keyboard controls, the estimator, zoom, gallery switching, reduced motion, graphics fallback and local file preview. Automated accessibility checks cover a subset of WCAG criteria.
+The browser checks use a temporary loopback server, Playwright Core, axe-core and a local Chrome installation. Set `CHROME_PATH` to select a different Chromium executable. They cover both languages, layout widths from 320 to 1920 pixels, keyboard controls, the estimator, zoom, gallery switching, wordmark playback, counter timing, reduced motion and local file preview. Automated accessibility checks cover a subset of WCAG criteria.
 
 ## Publishing
 
-The static files are `index.html`, `zh/index.html`, `assets/`, `site.css`, `site.js` and `ink.js`. They work under a subdirectory. When a production address is available, set `SITE_ORIGIN` to the full base URL including any subdirectory before building for an absolute social preview URL. No hosting account or mail service is required by the build. Contact uses an email link to `info@dovery.com`.
+The static files are `index.html`, `zh/index.html`, `assets/`, `site.css`, and `site.js`. They work under a subdirectory. When a production address is available, set `SITE_ORIGIN` to the full base URL including any subdirectory before building for an absolute social preview URL. No hosting account or mail service is required by the build. Contact uses an email link to `info@dovery.com`.
 
 ## Reference notes
 

@@ -18,8 +18,7 @@
   <link rel="preload" href="./assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./site.css">
-  <noscript><style>.menu-toggle,.art canvas{display:none}.mobile-contact{display:none}.contact-link{display:inline-flex}@media(max-width:650px){.contact-link{display:none}.mobile-contact{display:flex}.header{position:static}.masthead{height:auto;padding-block:12px;flex-wrap:wrap}.masthead nav{display:flex;position:static;order:3;gap:12px;flex-wrap:wrap;padding:0;background:none;box-shadow:none}.masthead nav a{font-size:14px;border:0}.opening{padding-top:40px}}</style></noscript>
-  <script src="./ink.js" defer></script>
+  <noscript><style>.menu-toggle{display:none}.mobile-contact{display:none}.contact-link{display:inline-flex}@media(max-width:650px){.contact-link{display:none}.mobile-contact{display:flex}.header{position:static}.masthead{height:auto;padding-block:12px;flex-wrap:wrap}.masthead nav{display:flex;position:static;order:3;gap:12px;flex-wrap:wrap;padding:0;background:none;box-shadow:none}.masthead nav a{font-size:14px;border:0}.opening{padding-top:40px}}</style></noscript>
   <script src="./site.js" defer></script>
 </head>
 <body id="top">
@@ -61,14 +60,22 @@
             <a class="pill primary" href="#sustainability">Explore the impact<svg class="ic down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
           </div>
         </div>
-        <div class="art" aria-hidden="true">
-          <img class="still" src="./assets/ink.webp" width="1500" height="1500" alt="">
-          <canvas id="ink"></canvas>
-        </div>
+        <div class="hero-mark wordmark entered" aria-hidden="true"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="55 369 670 128" shape-rendering="geometricPrecision">
+  <title>Dovery wordmark</title>
+  <g fill="none" stroke="#2B4670" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path pathLength="1" d="M69.5 383.5 H94.5 A49 49 0 0 1 94.5 481.5 H69.5"/>
+    <path pathLength="1" d="M226.5 383.5 A49 49 0 1 1 226.5 481.5 A49 49 0 1 1 226.5 383.5 Z"/>
+    <path pathLength="1" d="M309.5 383.5 L350.5 481.5 L391.5 383.5" transform="translate(-10 0)"/>
+    <path pathLength="1" d="M500.5 383.5 H435.5 A10 10 0 0 0 425.5 393.5 V471.5 A10 10 0 0 0 435.5 481.5 H500.5 M425.5 432.5 H492.5" transform="translate(-12 0)"/>
+    <path pathLength="1" d="M535 482 C535 392 548 384 610 384" transform="translate(-15 0)"/>
+    <path pathLength="1" d="M643.5 383.5 L686 432.5 L728.5 383.5 M686 432.5 V481.5" transform="translate(-19 0)"/>
+  </g>
+</svg>
+</div>
         <div class="hero-base">
           <a class="scroll" href="#about"><svg class="ic down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>Scroll to explore</a>
           <div class="controls" hidden>
-            <button id="motion" type="button" aria-label="Pause motion" data-play="Resume motion" data-pause="Pause motion"><svg class="ic pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg><svg class="ic play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg></button>
+            <button id="motion" type="button" aria-label="Pause motion" data-play="Resume motion" data-pause="Pause motion" data-replay="Replay the Dovery wordmark"><svg class="ic pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg><svg class="ic play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg><svg class="ic replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/></svg></button>
             <div class="counter" aria-hidden="true"><span id="current">01</span><span class="progress"></span>03</div>
             <button class="circle" id="prev" aria-label="Previous scene"><svg class="ic left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
             <button class="circle" id="next" aria-label="Next scene"><svg class="ic right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
@@ -81,7 +88,7 @@
         <p class="label">About Dovery</p>
         <h2>What if a display could be as quiet <em>as a page?</em></h2>
       </div>
-      <div class="copy reveal"><p>Dovery Design is a Hong Kong studio. We design the frame, develop the software that updates it and build the colour engine that turns photographs into patterns of ink.</p><p>On a shop counter, a new collection can mean another round of printing, shipping and fitting signs. Our aim is to let a shop change the story as often as it likes and keep the same display.</p></div>
+      <div class="about-copy reveal"><p>Dovery Design is a Hong Kong studio. We design the frame, develop the software that updates it and build the colour engine that turns photographs into patterns of ink.</p><p>On a shop counter, a new collection can mean another round of printing, shipping and fitting signs. Our aim is to let a shop change the story as often as it likes and keep the same display.</p></div>
     </section>
     <section id="sustainability" class="impact">
       <div class="wrap spaced pair">
@@ -93,8 +100,8 @@
         <div class="model reveal">
           <h3>Annual electricity estimate</h3>
           <div class="result"><strong id="saving">97%</strong><span>less electricity in this example</span></div>
-          <div class="metric"><span>LCD</span><span>181.8 kWh / year</span></div>
-          <div class="bar"></div>
+          <div class="metric"><span>LCD</span><span><span id="lcd-kwh">181.8</span> kWh / year</span></div>
+          <div class="bar"><span id="lcd-bar"></span></div>
           <div class="metric"><span>ePaper</span><span><span id="paper-kwh">4.9</span> kWh / year</span></div>
           <div class="bar"><span id="paper-bar"></span></div>
           <div class="range" hidden>
@@ -163,21 +170,21 @@
         <p class="label">Get in touch</p>
         <h2>Let’s work <em>together.</em></h2>
         <div class="mail"><a href="mailto:info@dovery.com" class="text-link">info@dovery.com<svg class="ic diagonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
-          <button id="copy" hidden class="circle" aria-label="Copy email address" data-success="Address copied" data-error="Select the address to copy it."><svg class="ic copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg></button>
+          <button id="copy" hidden class="circle" aria-label="Copy email address" data-success="Address copied" data-error="Select the address to copy it."><svg class="ic copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
           <span class="copy-message" role="status"></span>
         </div>
       </div>
       <address><strong>Dovery Design Limited</strong><br>Room 02, 12/F, Bonham Commercial Centre<br>44–46 Bonham Strand West<br>Sheung Wan, Hong Kong</address>
     </div>
-    <a class="signature" href="#top" aria-label="Dovery Design home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="55 369 670 128" shape-rendering="geometricPrecision">
+    <a class="signature wordmark" href="#top" aria-label="Dovery Design home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="55 369 670 128" shape-rendering="geometricPrecision">
   <title>Dovery wordmark</title>
   <g fill="none" stroke="#2B4670" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
-    <path pathLength="1" id="D" d="M69.5 383.5 H94.5 A49 49 0 0 1 94.5 481.5 H69.5"/>
-    <path pathLength="1" id="O" d="M226.5 383.5 A49 49 0 1 1 226.5 481.5 A49 49 0 1 1 226.5 383.5 Z"/>
-    <path pathLength="1" id="V" d="M309.5 383.5 L350.5 481.5 L391.5 383.5" transform="translate(-10 0)"/>
-    <path pathLength="1" id="E" d="M500.5 383.5 H435.5 A10 10 0 0 0 425.5 393.5 V471.5 A10 10 0 0 0 435.5 481.5 H500.5 M425.5 432.5 H492.5" transform="translate(-12 0)"/>
-    <path pathLength="1" id="R" d="M535 482 C535 392 548 384 610 384" transform="translate(-15 0)"/>
-    <path pathLength="1" id="Y" d="M643.5 383.5 L686 432.5 L728.5 383.5 M686 432.5 V481.5" transform="translate(-19 0)"/>
+    <path pathLength="1" d="M69.5 383.5 H94.5 A49 49 0 0 1 94.5 481.5 H69.5"/>
+    <path pathLength="1" d="M226.5 383.5 A49 49 0 1 1 226.5 481.5 A49 49 0 1 1 226.5 383.5 Z"/>
+    <path pathLength="1" d="M309.5 383.5 L350.5 481.5 L391.5 383.5" transform="translate(-10 0)"/>
+    <path pathLength="1" d="M500.5 383.5 H435.5 A10 10 0 0 0 425.5 393.5 V471.5 A10 10 0 0 0 435.5 481.5 H500.5 M425.5 432.5 H492.5" transform="translate(-12 0)"/>
+    <path pathLength="1" d="M535 482 C535 392 548 384 610 384" transform="translate(-15 0)"/>
+    <path pathLength="1" d="M643.5 383.5 L686 432.5 L728.5 383.5 M686 432.5 V481.5" transform="translate(-19 0)"/>
   </g>
 </svg>
 </a>

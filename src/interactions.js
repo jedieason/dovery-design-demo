@@ -50,81 +50,42 @@
     e.currentTarget.hash = current ? current.hash : '';
   });
 
-  // The controls also work without WebGL using local stills of each composition.
-  const art = $('.art'), still = $('.still'), logo = $('#logo');
-  const slides = $$('.statement'), motion = $('#motion');
-  const images = ['ink.webp','sheet.webp','dovery.svg'].map(path => new URL(path, logo.src).href);
-  let index = 0, engine, frame, visible = true, paused = motionPreference.matches;
-  let seconds = 1.3, previous = 0, changeTime = 0;
-  let x = 0, y = 0, mx = 0, my = 0;
-  let weights = [1,0,0], from = weights.slice();
-  function syncMotion() {
-    motion.classList.toggle('paused', paused);
-    motion.setAttribute('aria-label', paused ? motion.dataset.play : motion.dataset.pause);
-    motion.hidden = !engine;
+  const mark = $('.hero-mark');
+  const motion = $('#motion');
+  const slides = $$('.statement');
+  let index = 0;
+
+  function setMotionAction(action) {
+    motion.dataset.state = action;
+    motion.setAttribute('aria-label', motion.dataset[action]);
+    motion.hidden = motionPreference.matches;
+    mark.classList.toggle('paused', action === 'play');
   }
-  function requestDraw() {
-    if (engine && !frame && visible && !document.hidden) frame = requestAnimationFrame(animate);
+  function replay() {
+    if (motionPreference.matches) return;
+    mark.classList.remove('entered');
+    // Commit the undrawn state before restarting all six staggered strokes.
+    void mark.offsetWidth;
+    mark.classList.add('entered');
+    setMotionAction('pause');
   }
-  function animate(now) {
-    frame = 0;
-    if (!visible || !engine) return;
-    const dt = Math.min(.05, (now - previous)/1000);
-    if (!paused && dt < .014) return requestDraw();
-    previous = now;
-    if (!paused) {
-      seconds += dt;
-      const damp = 1 - Math.exp(-dt*5);
-      x += (mx-x)*damp;
-      y += (my-y)*damp;
-    }
-    const step = paused ? 1 : Math.max(0,Math.min(1,(now-changeTime)/1200));
-    const progress = step*step*step*(10 + step*(-15 + 6*step));
-    for (let i=0; i<3; i++) weights[i] = from[i]*(1-progress) + (i===index ? progress : 0);
-    engine.draw(seconds,x,y,weights);
-    art.classList.add('live');
-    if (!paused) requestDraw();
-  }
-  function lost() {
-    engine = null;
-    art.classList.remove('live');
-    syncMotion();
-  }
-  async function startInk() {
-    try {
-      // Local file previews can have an opaque origin. The inline master
-      // lets the renderer sample the same lettering without a fetch.
-      const master = new Image();
-      const svg = $('.signature svg').cloneNode(true);
-      svg.setAttribute('width', '1340');
-      svg.setAttribute('height', '256');
-      master.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML);
-      await master.decode();
-      engine = window.createInk($('#ink'), master, lost);
-      if (!engine) return;
-      const resize = () => { engine?.resize(); requestDraw(); };
-      new ResizeObserver(resize).observe(art);
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        requestDraw();
-      }).observe(art);
-      document.addEventListener('visibilitychange', requestDraw);
-      resize();
-      syncMotion();
-    } catch {
-      lost();
-    }
-  }
+  setMotionAction('pause');
+  mark.querySelector('path:last-child').addEventListener('animationend', () => setMotionAction('replay'));
   motion.addEventListener('click', () => {
-    paused = !paused;
-    syncMotion();
-    requestDraw();
+    if (motion.dataset.state === 'replay') replay();
+    else setMotionAction(motion.dataset.state === 'pause' ? 'play' : 'pause');
   });
-  motionPreference.addEventListener('change', e => {
-    paused = e.matches;
-    syncMotion();
-    requestDraw();
-  });
+  motionPreference.addEventListener('change', () => setMotionAction('pause'));
+  // Draw again on returning from another section, respecting an explicit pause.
+  let wasOutside = false;
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) wasOutside = true;
+    else if (entry.intersectionRatio > .8 && wasOutside) {
+      wasOutside = false;
+      if (!mark.classList.contains('paused')) replay();
+    }
+  }, {threshold:[0,.85]}).observe(mark);
+
   function change(direction) {
     slides[index].inert = true;
     slides[index].setAttribute('aria-hidden','true');
@@ -133,11 +94,6 @@
     slides[index].removeAttribute('aria-hidden');
     $('#current').textContent = '0' + (index+1);
     $('.progress').style.setProperty('--pos', (index*100)+'%');
-    still.src = images[index];
-    art.classList.toggle('mark', index===2);
-    from = weights.slice();
-    changeTime = performance.now();
-    requestDraw();
   }
   $('#prev').addEventListener('click', () => change(-1));
   $('#next').addEventListener('click', () => change(1));
@@ -147,13 +103,6 @@
       change(e.key === 'ArrowRight' ? 1 : -1);
     }
   });
-  art.addEventListener('pointermove', e => {
-    if (paused || e.pointerType !== 'mouse') return;
-    const b = art.getBoundingClientRect();
-    mx = (e.clientX-b.left)/b.width-.5;
-    my = (e.clientY-b.top)/b.height-.5;
-  });
-  art.addEventListener('pointerleave', () => { mx = my = 0; });
   function swipe(target, action) {
     let start;
     target.addEventListener('touchstart', e => {
@@ -167,10 +116,8 @@
       start = null;
     }, {passive:true});
   }
-  swipe(art,change);
-  syncMotion();
+  swipe($('.hero'),change);
   $('.controls').hidden = false;
-  startInk();
 
   const photo = $('.tech-photo');
   const inspect = $('#inspect');
@@ -242,16 +189,60 @@
   $$('.reveal,.signature').forEach(element => reveals.observe(element));
 
   const changes = $('#changes');
-  function updateEstimate() {
+  const savingNumber = $('#saving');
+  const lcdNumber = $('#lcd-kwh');
+  const paperNumber = $('#paper-kwh');
+  const paperBar = $('#paper-bar');
+  const lcdBar = $('#lcd-bar');
+  const full = estimate(0).lcd;
+  let displayed;
+  let frame;
+  let started = false;
+
+  function paint(values) {
+    displayed = values;
+    savingNumber.textContent = Math.round(values.saving)+'%';
+    lcdNumber.textContent = values.lcd.toFixed(1);
+    paperNumber.textContent = values.paper.toFixed(1);
+    lcdBar.style.transform = 'scaleX(' + values.lcd/full + ')';
+    paperBar.style.transform = 'scaleX(' + values.paper/full + ')';
+  }
+  function updateEstimate(duration) {
+    cancelAnimationFrame(frame);
     const n = Number(changes.value);
-    const {paper,saving} = estimate(n);
+    const target = estimate(n);
     $('.range output').value = n;
     changes.style.setProperty('--range',(n-1)/239*100+'%');
-    $('#saving').textContent = Math.round(saving)+'%';
-    $('#paper-kwh').textContent = paper.toFixed(1);
-    $('#paper-bar').style.width = (100-saving)+'%';
+    if (!duration || motionPreference.matches) return paint(target);
+    const from = displayed;
+    const start = performance.now();
+    function tick(now) {
+      const t = Math.max(0,(now-start)/duration);
+      if (t >= 1) return paint(target);
+      const progress = 1 - (1-t)**3;
+      const interpolate = key => from[key] + (target[key]-from[key])*progress;
+      paint({lcd:interpolate('lcd'), paper:interpolate('paper'), saving:interpolate('saving')});
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
   }
-  changes.addEventListener('input', updateEstimate);
-  updateEstimate();
+  // Only the first view counts up from zero. A drag takes priority over the intro.
+  const intro = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || started) return;
+    intro.disconnect();
+    started = true;
+    paint({lcd:0, paper:0, saving:0});
+    updateEstimate(1550);
+  }, {threshold:0});
+  changes.addEventListener('input', () => {
+    intro.disconnect();
+    updateEstimate(started ? 180 : 0);
+    started = true;
+  });
+  motionPreference.addEventListener('change', () => {
+    if (motionPreference.matches) updateEstimate(0);
+  });
+  updateEstimate(0);
   $('.range').hidden = false;
+  if (!motionPreference.matches) intro.observe($('.result'));
 })();

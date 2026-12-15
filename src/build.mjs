@@ -3,9 +3,9 @@ import {estimate} from './energy.mjs';
 import {en, zh} from './content.mjs';
 
 const defaults = estimate(12);
-const signature = readFileSync('assets/dovery.svg','utf8')
+const wordmark = readFileSync('assets/dovery.svg','utf8')
   .replace('<svg ', '<svg aria-hidden="true" ')
-  .replaceAll('<path id=', '<path pathLength="1" id=');
+  .replace(/<path id="[A-Z]"/g, '<path pathLength="1"');
 const ids = ['about', 'sustainability', 'technology', 'work'];
 const techImages = ['pigments', 'iris', 'perceptone'];
 const projects = ['fragrance', 'fashion', 'gallery'];
@@ -14,8 +14,9 @@ const symbols = {
   right: line, left: line, up: line, down: line, diagonal: line,
   pause: '<path d="M8 5v14m8-14v14" stroke-width="3"/>',
   play: '<path d="M6 4l13 8-13 8z" fill="currentColor"/>',
+  replay: '<path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/>',
   globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>',
-  copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/>',
+  copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>',
   magnify: '<circle cx="10.4" cy="10.4" r="7.3"/><path d="M16 16l5.6 5.6M7.4 10.4h6"/><path class="vertical" d="M10.4 7.4v6"/>',
   plus: '<path d="M3 12h18M12 3v18"/>'
 };
@@ -49,8 +50,7 @@ function render(t) {
   <link rel="preload" href="${root}assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>`}
   <link rel="stylesheet" href="${root}site.css">
-  <noscript><style>.menu-toggle,.art canvas{display:none}.mobile-contact{display:none}.contact-link{display:inline-flex}@media(max-width:650px){.contact-link{display:none}.mobile-contact{display:flex}.header{position:static}.masthead{height:auto;padding-block:12px;flex-wrap:wrap}.masthead nav{display:flex;position:static;order:3;gap:12px;flex-wrap:wrap;padding:0;background:none;box-shadow:none}.masthead nav a{font-size:14px;border:0}.opening{padding-top:40px}}</style></noscript>
-  <script src="${root}ink.js" defer></script>
+  <noscript><style>.menu-toggle{display:none}.mobile-contact{display:none}.contact-link{display:inline-flex}@media(max-width:650px){.contact-link{display:none}.mobile-contact{display:flex}.header{position:static}.masthead{height:auto;padding-block:12px;flex-wrap:wrap}.masthead nav{display:flex;position:static;order:3;gap:12px;flex-wrap:wrap;padding:0;background:none;box-shadow:none}.masthead nav a{font-size:14px;border:0}.opening{padding-top:40px}}</style></noscript>
   <script src="${root}site.js" defer></script>
 </head>
 <body id="top">
@@ -79,14 +79,11 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
             <a class="pill primary" href="#${id}">${cta}${icon('down')}</a>
           </div>`).join('\n          ')}
         </div>
-        <div class="art" aria-hidden="true">
-          <img class="still" src="${root}assets/ink.webp" width="1500" height="1500" alt="">
-          <canvas id="ink"></canvas>
-        </div>
+        <div class="hero-mark wordmark entered" aria-hidden="true">${wordmark}</div>
         <div class="hero-base">
           <a class="scroll" href="#about">${icon('down')}${t.explore}</a>
           <div class="controls" hidden>
-            <button id="motion" type="button" aria-label="${t.pause}" data-play="${t.play}" data-pause="${t.pause}">${icon('pause')}${icon('play')}</button>
+            <button id="motion" type="button" aria-label="${t.pause}" data-play="${t.play}" data-pause="${t.pause}" data-replay="${t.replay}">${icon('pause')}${icon('play')}${icon('replay')}</button>
             <div class="counter" aria-hidden="true"><span id="current">01</span><span class="progress"></span>03</div>
             <button class="circle" id="prev" aria-label="${t.prev}">${icon('left')}</button>
             <button class="circle" id="next" aria-label="${t.next}">${icon('right')}</button>
@@ -99,7 +96,7 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
         ${label(t.about)}
         <h2>${heading(t.intro)}</h2>
       </div>
-      <div class="copy reveal">${t.aboutCopy.map(line=>`<p>${line}</p>`).join('')}</div>
+      <div class="about-copy reveal">${t.aboutCopy.map(line=>`<p>${line}</p>`).join('')}</div>
     </section>
     <section id="sustainability" class="impact">
       <div class="wrap spaced pair">
@@ -111,8 +108,8 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
         <div class="model reveal">
           <h3>${t.comparison}</h3>
           <div class="result"><strong id="saving">${Math.round(defaults.saving)}%</strong><span>${t.reduction}</span></div>
-          <div class="metric"><span>LCD</span><span>${defaults.lcd.toFixed(1)} ${t.annual}</span></div>
-          <div class="bar"></div>
+          <div class="metric"><span>LCD</span><span><span id="lcd-kwh">${defaults.lcd.toFixed(1)}</span> ${t.annual}</span></div>
+          <div class="bar"><span id="lcd-bar"></span></div>
           <div class="metric"><span>ePaper</span><span><span id="paper-kwh">${defaults.paper.toFixed(1)}</span> ${t.annual}</span></div>
           <div class="bar"><span id="paper-bar"></span></div>
           <div class="range" hidden>
@@ -173,7 +170,7 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
       </div>
       <address><strong>Dovery Design Limited</strong><br>${t.address}</address>
     </div>
-    <a class="signature" href="#top" aria-label="${t.home}">${signature}</a>
+    <a class="signature wordmark" href="#top" aria-label="${t.home}">${wordmark}</a>
     <div class="end"><span>© ${new Date().getUTCFullYear()} Dovery Design Limited</span><a href="#top">${t.back} ${icon('up')}</a></div>
   </footer>
 </body>
