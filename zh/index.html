@@ -42,6 +42,7 @@
   </header>
   <main id="main">
     <section class="hero" aria-label="Dovery 設計理念">
+      <canvas class="pigments" aria-hidden="true"></canvas>
       <div class="wrap opening">
         <h1 class="hero-mark wordmark entered" aria-label="Dovery Design"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="55 369 670 128" shape-rendering="geometricPrecision">
   <title>Dovery wordmark</title>
@@ -73,30 +74,47 @@
         <p class="label">關於 Dovery</p>
         <h2>如果顯示器也能像一張紙， <em>靜靜融入生活？</em></h2>
       </div>
-      <div class="about-copy reveal"><p>Dovery Design 是來自香港的設計團隊。我們設計相框、開發更新畫面的軟件，也研發將相片轉化為細小色點的影像處理技術。</p><p>每逢新品上市，店舖往往要重新印刷、運送和安裝宣傳海報。我們希望店舖可以沿用同一個顯示器，按需要隨時更換宣傳內容。</p></div>
+      <div class="about-copy reveal"><p>Dovery Design 是來自香港的設計團隊。我們設計相框、開發更新畫面的軟件，也研發將相片轉化為細小色點的影像處理技術。</p><p>我們希望讓一幅畫長久展示時少用一點電，每次更換畫面時少用一張紙。</p></div>
     </section>
     <section id="sustainability" class="impact">
-      <div class="wrap spaced pair">
-        <div class="impact-intro reveal">
-          <p class="label">永續設計</p>
-          <h2>省去背光， <em>一年能省多少電？</em></h2>
-          <p>傳統液晶顯示器需要持續開啟背光。電子紙面板只在更換畫面時用電移動顏料，畫面靜止後便能保留影像。其他電子元件在待機時仍可能消耗電力。</p>
-        </div>
-        <div class="model reveal">
-          <h3>全年用電量估算</h3>
-          <div class="result"><strong id="saving">97%</strong><span>此情境下預計節省的用電比例</span></div>
-          <div class="metric"><span>LCD</span><span><span id="lcd-kwh">181.8</span> 度電／年</span></div>
-          <div class="bar"><span id="lcd-bar"></span></div>
-          <div class="metric"><span>ePaper</span><span><span id="paper-kwh">4.9</span> 度電／年</span></div>
-          <div class="bar"><span id="paper-bar"></span></div>
-          <div class="range" hidden>
-            <label for="changes">每日換圖次數<output for="changes">12</output></label>
-            <input type="range" min="1" max="240" value="12" id="changes">
+      <div class="canopy landscape">
+        <img src="../assets/images/canopy.webp" alt="" loading="lazy">
+        <div class="wrap">
+          <div class="goal reveal">
+            <p class="label">我們的環保目標</p>
+            <h2>52 張海報， <em>一張電子紙。</em></h2>
+            <p>我們希望減少重複印刷。即使櫥窗每星期換一次海報，店舖也能用同一張彩色電子紙展示全年的設計，省去每次印刷和運送海報的工序。</p>
+            <details>
+              <summary>如果有 100 間店舖呢？ <svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
+              <p>假設每間店舖展示 4 張海報，100 間店舖每星期便要印刷 400 張，一年 52 個星期合共 20,800 張。改用電子紙，全年只需在同一批 400 個顯示器上更新畫面。</p>
+            </details>
           </div>
-          <details>
-            <summary>估算方式 <svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
-            <p>以兩部約 32 吋的顯示器使用 365 天計算。液晶顯示器每天以 41 W 運作 12 小時，電子紙每次更新以 8.3 W 運作 60 秒，兩者其餘時間均以 0.5 W 待機。估算僅涵蓋用電量，實際耗電視乎機型和設定而定。</p>
-          </details>
+        </div>
+      </div>
+      <div class="landscape tide">
+        <img src="../assets/images/tide.webp" alt="" loading="lazy">
+        <div class="wrap spaced pair">
+          <div class="impact-intro reveal">
+            <p class="label">用電量</p>
+            <h2>省去背光， <em>一年能省多少電？</em></h2>
+            <p>傳統液晶顯示器需要持續開啟背光。電子紙面板只在更換畫面時用電移動顏料，畫面靜止後便能保留影像。其他電子元件在待機時仍可能消耗電力。</p>
+          </div>
+          <div class="model reveal">
+            <h3>全年用電量估算</h3>
+            <div class="result"><strong id="saving">97%</strong><span>此情境下預計節省的用電比例</span></div>
+            <div class="metric"><span>LCD</span><span><span id="lcd-kwh">181.8</span> 度電／年</span></div>
+            <div class="bar"><span id="lcd-bar"></span></div>
+            <div class="metric"><span>ePaper</span><span><span id="paper-kwh">4.9</span> 度電／年</span></div>
+            <div class="bar"><span id="paper-bar"></span></div>
+            <div class="range" hidden>
+              <label for="changes">每日換圖次數<output for="changes">12</output></label>
+              <input type="range" min="1" max="240" value="12" id="changes">
+            </div>
+            <details>
+              <summary>估算方式 <svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
+              <p>以兩部約 32 吋的顯示器使用 365 天計算。液晶顯示器每天以 41 W 運作 12 小時，電子紙每次更新以 8.3 W 運作 60 秒，兩者其餘時間均以 0.5 W 待機。估算僅涵蓋用電量，實際耗電視乎機型和設定而定。</p>
+            </details>
+          </div>
         </div>
       </div>
     </section>

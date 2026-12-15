@@ -50,6 +50,7 @@
     e.currentTarget.hash = current ? current.hash : '';
   });
 
+  const animateInk = pigmentField($('.pigments'), motionPreference);
   const mark = $('.hero-mark');
   const caption = $('#caption');
   const first = $('#caption span'), last = $('#caption em');
@@ -88,6 +89,7 @@
     timer = setTimeout(tick, complete ? hold : count === 0 ? 220 : erasing ? 36 : 73);
   }
   function syncCaption() {
+    animateInk(!paused);
     clearTimeout(timer);
     caption.disabled = motionPreference.matches;
     caption.setAttribute('aria-label',paused ? caption.dataset.play : caption.dataset.pause);

@@ -68,6 +68,7 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
   </header>
   <main id="main">
     <section class="hero" aria-label="${t.carousel}">
+      <canvas class="pigments" aria-hidden="true"></canvas>
       <div class="wrap opening">
         <h1 class="hero-mark wordmark entered" aria-label="Dovery Design">${wordmark}</h1>
         <div class="statements">
@@ -89,27 +90,44 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
       <div class="about-copy reveal">${t.aboutCopy.map(line=>`<p>${line}</p>`).join('')}</div>
     </section>
     <section id="sustainability" class="impact">
-      <div class="wrap spaced pair">
-        <div class="impact-intro reveal">
-          ${label(t.sustainability)}
-          <h2>${heading(t.energyHeading)}</h2>
-          <p>${t.energyCopy}</p>
-        </div>
-        <div class="model reveal">
-          <h3>${t.comparison}</h3>
-          <div class="result"><strong id="saving">${Math.round(defaults.saving)}%</strong><span>${t.reduction}</span></div>
-          <div class="metric"><span>LCD</span><span><span id="lcd-kwh">${defaults.lcd.toFixed(1)}</span> ${t.annual}</span></div>
-          <div class="bar"><span id="lcd-bar"></span></div>
-          <div class="metric"><span>ePaper</span><span><span id="paper-kwh">${defaults.paper.toFixed(1)}</span> ${t.annual}</span></div>
-          <div class="bar"><span id="paper-bar"></span></div>
-          <div class="range" hidden>
-            <label for="changes">${t.refreshes}<output for="changes">12</output></label>
-            <input type="range" min="1" max="240" value="12" id="changes">
+      <div class="canopy landscape">
+        <img src="${root}assets/images/canopy.webp" alt="" loading="lazy">
+        <div class="wrap">
+          <div class="goal reveal">
+            ${label(t.sustainability)}
+            <h2>${heading(t.paperHeading)}</h2>
+            <p>${t.paperCopy}</p>
+            <details>
+              <summary>${t.example} ${icon('plus')}</summary>
+              <p>${t.exampleCopy}</p>
+            </details>
           </div>
-          <details>
-            <summary>${t.calculation} ${icon('plus')}</summary>
-            <p>${t.assumptions}</p>
-          </details>
+        </div>
+      </div>
+      <div class="landscape tide">
+        <img src="${root}assets/images/tide.webp" alt="" loading="lazy">
+        <div class="wrap spaced pair">
+          <div class="impact-intro reveal">
+            ${label(t.energy)}
+            <h2>${heading(t.energyHeading)}</h2>
+            <p>${t.energyCopy}</p>
+          </div>
+          <div class="model reveal">
+            <h3>${t.comparison}</h3>
+            <div class="result"><strong id="saving">${Math.round(defaults.saving)}%</strong><span>${t.reduction}</span></div>
+            <div class="metric"><span>LCD</span><span><span id="lcd-kwh">${defaults.lcd.toFixed(1)}</span> ${t.annual}</span></div>
+            <div class="bar"><span id="lcd-bar"></span></div>
+            <div class="metric"><span>ePaper</span><span><span id="paper-kwh">${defaults.paper.toFixed(1)}</span> ${t.annual}</span></div>
+            <div class="bar"><span id="paper-bar"></span></div>
+            <div class="range" hidden>
+              <label for="changes">${t.refreshes}<output for="changes">12</output></label>
+              <input type="range" min="1" max="240" value="12" id="changes">
+            </div>
+            <details>
+              <summary>${t.calculation} ${icon('plus')}</summary>
+              <p>${t.assumptions}</p>
+            </details>
+          </div>
         </div>
       </div>
     </section>
@@ -171,4 +189,5 @@ mkdirSync('zh', {recursive: true});
 writeFileSync('index.html',render(en));
 writeFileSync('zh/index.html',render(zh));
 const model = readFileSync('src/energy.mjs','utf8').replace('export function','function');
-writeFileSync('site.js',model + '\n' + readFileSync('src/interactions.js','utf8'));
+const scripts = ['src/pigments.js','src/interactions.js'].map(file => readFileSync(file,'utf8'));
+writeFileSync('site.js',[model,...scripts].join('\n'));

@@ -42,6 +42,7 @@
   </header>
   <main id="main">
     <section class="hero" aria-label="Dovery design principles">
+      <canvas class="pigments" aria-hidden="true"></canvas>
       <div class="wrap opening">
         <h1 class="hero-mark wordmark entered" aria-label="Dovery Design"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="55 369 670 128" shape-rendering="geometricPrecision">
   <title>Dovery wordmark</title>
@@ -73,30 +74,47 @@
         <p class="label">About Dovery</p>
         <h2>What if a display could be as quiet <em>as a page?</em></h2>
       </div>
-      <div class="about-copy reveal"><p>Dovery Design is a Hong Kong studio. We design the frame, develop the software that updates it and build the colour engine that turns photographs into patterns of ink.</p><p>On a shop counter, a new collection can mean another round of printing, shipping and fitting signs. Our aim is to let a shop change the story as often as it likes and keep the same display.</p></div>
+      <div class="about-copy reveal"><p>Dovery Design is a Hong Kong studio. We design the frame, develop the software that updates it and build the colour engine that turns photographs into patterns of ink.</p><p>Our goal is to cut the electricity it takes to keep a picture in view and the paper it takes to change it.</p></div>
     </section>
     <section id="sustainability" class="impact">
-      <div class="wrap spaced pair">
-        <div class="impact-intro reveal">
-          <p class="label">Sustainability</p>
-          <h2>A year without <em>a backlight.</em></h2>
-          <p>A conventional LCD keeps its backlight on while a picture is visible. An ePaper panel uses energy to move pigment when the image changes, then holds it in place. The electronics can still draw standby power.</p>
-        </div>
-        <div class="model reveal">
-          <h3>Annual electricity estimate</h3>
-          <div class="result"><strong id="saving">97%</strong><span>less electricity in this example</span></div>
-          <div class="metric"><span>LCD</span><span><span id="lcd-kwh">181.8</span> kWh / year</span></div>
-          <div class="bar"><span id="lcd-bar"></span></div>
-          <div class="metric"><span>ePaper</span><span><span id="paper-kwh">4.9</span> kWh / year</span></div>
-          <div class="bar"><span id="paper-bar"></span></div>
-          <div class="range" hidden>
-            <label for="changes">Image changes per day<output for="changes">12</output></label>
-            <input type="range" min="1" max="240" value="12" id="changes">
+      <div class="canopy landscape">
+        <img src="./assets/images/canopy.webp" alt="" loading="lazy">
+        <div class="wrap">
+          <div class="goal reveal">
+            <p class="label">Our environmental goal</p>
+            <h2>52 posters. <em>One display.</em></h2>
+            <p>We want to make weekly reprints unnecessary. With one colour ePaper display, a shop can change its window every week for a year without ordering another poster.</p>
+            <details>
+              <summary>What if 100 shops did this? <svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
+              <p>With four posters per shop, 100 shops would need 400 new prints each week. Over 52 weeks, that’s 20,800 prints. The same 400 ePaper displays could show every update.</p>
+            </details>
           </div>
-          <details>
-            <summary>How we calculate this <svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
-            <p>We compare two roughly 32-inch displays over 365 days. The LCD runs at 41 W for 12 hours a day. The ePaper display draws 8.3 W for 60 seconds per change. Both draw 0.5 W for the remaining time. This estimates electricity use only. Actual consumption varies by model and settings.</p>
-          </details>
+        </div>
+      </div>
+      <div class="landscape tide">
+        <img src="./assets/images/tide.webp" alt="" loading="lazy">
+        <div class="wrap spaced pair">
+          <div class="impact-intro reveal">
+            <p class="label">Energy use</p>
+            <h2>A year without <em>a backlight.</em></h2>
+            <p>A conventional LCD keeps its backlight on while a picture is visible. An ePaper panel uses energy to move pigment when the image changes, then holds it in place. The electronics can still draw standby power.</p>
+          </div>
+          <div class="model reveal">
+            <h3>Annual electricity estimate</h3>
+            <div class="result"><strong id="saving">97%</strong><span>less electricity in this example</span></div>
+            <div class="metric"><span>LCD</span><span><span id="lcd-kwh">181.8</span> kWh / year</span></div>
+            <div class="bar"><span id="lcd-bar"></span></div>
+            <div class="metric"><span>ePaper</span><span><span id="paper-kwh">4.9</span> kWh / year</span></div>
+            <div class="bar"><span id="paper-bar"></span></div>
+            <div class="range" hidden>
+              <label for="changes">Image changes per day<output for="changes">12</output></label>
+              <input type="range" min="1" max="240" value="12" id="changes">
+            </div>
+            <details>
+              <summary>How we calculate this <svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
+              <p>We compare two roughly 32-inch displays over 365 days. The LCD runs at 41 W for 12 hours a day. The ePaper display draws 8.3 W for 60 seconds per change. Both draw 0.5 W for the remaining time. This estimates electricity use only. Actual consumption varies by model and settings.</p>
+            </details>
+          </div>
         </div>
       </div>
     </section>

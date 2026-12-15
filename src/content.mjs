@@ -14,9 +14,14 @@ export const en = {
   intro: ['What if a display could be as quiet', 'as a page?'],
   aboutCopy: [
     'Dovery Design is a Hong Kong studio. We design the frame, develop the software that updates it and build the colour engine that turns photographs into patterns of ink.',
-    'On a shop counter, a new collection can mean another round of printing, shipping and fitting signs. Our aim is to let a shop change the story as often as it likes and keep the same display.'
+    'Our goal is to cut the electricity it takes to keep a picture in view and the paper it takes to change it.'
   ],
-  sustainability: 'Sustainability', energyHeading: ['A year without', 'a backlight.'],
+  sustainability: 'Our environmental goal',
+  paperHeading: ['52 posters.', 'One display.'],
+  paperCopy: 'We want to make weekly reprints unnecessary. With one colour ePaper display, a shop can change its window every week for a year without ordering another poster.',
+  example: 'What if 100 shops did this?',
+  exampleCopy: 'With four posters per shop, 100 shops would need 400 new prints each week. Over 52 weeks, that’s 20,800 prints. The same 400 ePaper displays could show every update.',
+  energy: 'Energy use', energyHeading: ['A year without', 'a backlight.'],
   energyCopy: 'A conventional LCD keeps its backlight on while a picture is visible. An ePaper panel uses energy to move pigment when the image changes, then holds it in place. The electronics can still draw standby power.',
   comparison: 'Annual electricity estimate', reduction: 'less electricity in this example', annual: 'kWh / year', refreshes: 'Image changes per day',
   calculation: 'How we calculate this', assumptions: 'We compare two roughly 32-inch displays over 365 days. The LCD runs at 41 W for 12 hours a day. The ePaper display draws 8.3 W for 60 seconds per change. Both draw 0.5 W for the remaining time. This estimates electricity use only. Actual consumption varies by model and settings.',
@@ -52,9 +57,14 @@ export const zh = {
   about: '關於 Dovery', intro: ['如果顯示器也能像一張紙，','靜靜融入生活？'],
   aboutCopy: [
     'Dovery Design 是來自香港的設計團隊。我們設計相框、開發更新畫面的軟件，也研發將相片轉化為細小色點的影像處理技術。',
-    '每逢新品上市，店舖往往要重新印刷、運送和安裝宣傳海報。我們希望店舖可以沿用同一個顯示器，按需要隨時更換宣傳內容。'
+    '我們希望讓一幅畫長久展示時少用一點電，每次更換畫面時少用一張紙。'
   ],
-  sustainability: '永續設計', energyHeading: ['省去背光，', '一年能省多少電？'],
+  sustainability: '我們的環保目標',
+  paperHeading: ['52 張海報，', '一張電子紙。'],
+  paperCopy: '我們希望減少重複印刷。即使櫥窗每星期換一次海報，店舖也能用同一張彩色電子紙展示全年的設計，省去每次印刷和運送海報的工序。',
+  example: '如果有 100 間店舖呢？',
+  exampleCopy: '假設每間店舖展示 4 張海報，100 間店舖每星期便要印刷 400 張，一年 52 個星期合共 20,800 張。改用電子紙，全年只需在同一批 400 個顯示器上更新畫面。',
+  energy: '用電量', energyHeading: ['省去背光，', '一年能省多少電？'],
   energyCopy: '傳統液晶顯示器需要持續開啟背光。電子紙面板只在更換畫面時用電移動顏料，畫面靜止後便能保留影像。其他電子元件在待機時仍可能消耗電力。',
   comparison: '全年用電量估算', reduction: '此情境下預計節省的用電比例', annual: '度電／年', refreshes: '每日換圖次數',
   calculation: '估算方式', assumptions: '以兩部約 32 吋的顯示器使用 365 天計算。液晶顯示器每天以 41 W 運作 12 小時，電子紙每次更新以 8.3 W 運作 60 秒，兩者其餘時間均以 0.5 W 待機。估算僅涵蓋用電量，實際耗電視乎機型和設定而定。',

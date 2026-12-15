@@ -48,7 +48,7 @@ try {
     await page.goto(home+locale);
     await page.evaluate(()=>document.fonts.ready);
     await accessibility(page);
-    for (const [width,height] of [[320,568],[360,800],[390,844],[430,932],[768,1024],
+    for (const [width,height] of [[320,568],[667,375],[844,390],[360,800],[390,844],[430,932],[768,1024],
       [820,990],[960,720],[980,720],[1024,768],[1280,720],[1440,900],[1920,1080]]) {
       await page.setViewportSize({width,height});
       const result = await page.evaluate(() => {
@@ -76,6 +76,11 @@ try {
     await page.setViewportSize({width:390,height:844});
     await accessibility(page);
     assert.ok(await page.isDisabled('#caption'));
+    const field = page.locator('.pigments');
+    const still = await field.evaluate(canvas=>canvas.toDataURL());
+    await page.mouse.move(40,720);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.ok(still===await field.evaluate(canvas=>canvas.toDataURL()),'Reduced motion keeps ink static');
     assert.equal(await page.locator('.hero-mark path').first().evaluate(el => el.getAnimations().length),0);
     assert.equal(await page.locator('.controls,.progress,.scroll').count(),0);
     assert.equal(await page.getAttribute('.primary','href'),'#about');
@@ -85,7 +90,12 @@ try {
     await page.click('.menu-toggle');
     await page.click('#menu [href="#sustainability"]');
     assert.ok(page.url().endsWith('#sustainability'));
+    await page.locator('.canopy img').evaluate(img=>img.decode());
+    await page.click('.goal summary');
+    assert.match(await page.innerText('.goal details p'), /20,800/);
+    await page.click('.goal summary');
     await page.focus('#changes');
+    await page.locator('.tide img').evaluate(img=>img.decode());
     await page.keyboard.press('End');
     assert.equal(await page.textContent('#paper-kwh'),'15.8');
     assert.equal(await page.textContent('#saving'),'91%');
@@ -113,7 +123,8 @@ try {
   const fx = await browser.newPage();
   checkPage(fx);
   await fx.goto(home);
-  assert.equal(await fx.locator('canvas').count(),0);
+  const ink = fx.locator('canvas.pigments[aria-hidden=true]');
+  await ink.waitFor();
   const hero = fx.locator('.hero-mark');
   assert.equal(await fx.locator("footer .wordmark").count(), 0);
   assert.equal(await hero.locator('path').count(),6);
@@ -126,6 +137,17 @@ try {
   assert.equal((await button.boundingBox()).y,top);
   await fx.waitForFunction(()=>document.querySelector('#caption').textContent.trim()==='Colour in natural light.');
   assert.equal((await button.boundingBox()).y,top);
+  // The centre is blank paper between gestures. A pointer brings out
+  // individual dots, then the field returns to its resting state.
+  const inkAtCentre = expected => {
+    const canvas = document.querySelector('.pigments');
+    const pixels = canvas.getContext('2d').getImageData(canvas.width/2-50,canvas.height/2-50,100,100);
+    return pixels.data.some(byte=>byte>0) === expected;
+  };
+  assert.ok(await fx.evaluate(inkAtCentre,false));
+  await fx.mouse.move(640,360);
+  await fx.waitForFunction(inkAtCentre,true);
+  await fx.waitForFunction(inkAtCentre,false);
   await fx.click('#caption');
   assert.equal(await fx.getAttribute('#caption','aria-label'),'Resume captions');
   await fx.click('#caption');
@@ -152,7 +174,7 @@ try {
   await fx.waitForFunction(()=>document.getElementById('paper-kwh').textContent==='15.8');
   await fx.waitForTimeout(1600);
   assert.equal(await fx.textContent('#saving'),'91%');
-  console.log('Checked SVG drawing, caption typing, deletion, pause, resume, animated estimates and interruption in local preview');
+  console.log('Checked pigment gestures, SVG drawing, caption typing, deletion, pause, resume, animated estimates and interruption in local preview');
   await fx.close();
   const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   checkPage(basic);
@@ -160,6 +182,8 @@ try {
   assert.ok(await basic.isVisible('nav a'));
   assert.ok(await basic.isVisible('h1'));
   assert.ok(await basic.isVisible('.hero-mark svg'));
+  await basic.click('.goal summary');
+  assert.ok(await basic.isVisible('.goal details p'));
   await basic.close();
   assert.deepEqual(problems,[]);
   console.log('Accessibility and responsive layout checks passed');
