@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="55 369 670 128" shape-rendering="geometricPrecision">
+  <title>Dovery wordmark</title>
+  <g fill="none" stroke="#2B4670" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path id="D" d="M69.5 383.5 H94.5 A49 49 0 0 1 94.5 481.5 H69.5"/>
+    <path id="O" d="M226.5 383.5 A49 49 0 1 1 226.5 481.5 A49 49 0 1 1 226.5 383.5 Z"/>
+    <path id="V" d="M309.5 383.5 L350.5 481.5 L391.5 383.5" transform="translate(-10 0)"/>
+    <path id="E" d="M500.5 383.5 H435.5 A10 10 0 0 0 425.5 393.5 V471.5 A10 10 0 0 0 435.5 481.5 H500.5 M425.5 432.5 H492.5" transform="translate(-12 0)"/>
+    <path id="R" d="M535 482 C535 392 548 384 610 384" transform="translate(-15 0)"/>
+    <path id="Y" d="M643.5 383.5 L686 432.5 L728.5 383.5 M686 432.5 V481.5" transform="translate(-19 0)"/>
+  </g>
+</svg>

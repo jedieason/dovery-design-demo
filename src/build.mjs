@@ -1,0 +1,188 @@
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {estimate} from './energy.mjs';
+import {en, zh} from './content.mjs';
+
+const defaults = estimate(12);
+const signature = readFileSync('assets/dovery.svg','utf8')
+  .replace('<svg ', '<svg aria-hidden="true" ')
+  .replaceAll('<path id=', '<path pathLength="1" id=');
+const ids = ['about', 'sustainability', 'technology', 'work'];
+const techImages = ['pigments', 'iris', 'perceptone'];
+const projects = ['fragrance', 'fashion', 'gallery'];
+const line = '<path d="M3 12h18m-8-8 8 8-8 8"/>';
+const symbols = {
+  right: line, left: line, up: line, down: line, diagonal: line,
+  pause: '<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+  play: '<path d="M6 4l13 8-13 8z" fill="currentColor"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>',
+  copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/>',
+  magnify: '<circle cx="10.4" cy="10.4" r="7.3"/><path d="M16 16l5.6 5.6M7.4 10.4h6"/><path class="vertical" d="M10.4 7.4v6"/>',
+  plus: '<path d="M3 12h18M12 3v18"/>'
+};
+const icon = key => `<svg class="ic ${key}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symbols[key]}</svg>`;
+const heading = ([first, second]) => `${first} <em>${second}</em>`;
+const label = text => `<p class="label">${text}</p>`;
+const url = 'https://jedieason.github.io/inkoo-life-demo/';
+const number = i => String(i + 1).padStart(2, '0');
+function render(t) {
+  const chinese = t === zh;
+  const root = chinese ? '../' : './';
+  const other = chinese ? '../index.html' : './zh/index.html';
+  const links = ids.map((id, i) => `<a href="#${id}">${t.navigationLinks[i]}</a>`).join('\n      ');
+  return `<!doctype html>
+<html lang="${t.lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${t.title}</title>
+  <meta name="description" content="${t.description}">
+  <meta name="theme-color" content="#f8f9fa">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${t.title}">
+  <meta property="og:description" content="${t.description}">
+  <meta property="og:image" content="${process.env.SITE_ORIGIN ? process.env.SITE_ORIGIN.replace(/\/$/,'')+'/' : root}assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="${root}assets/icon.svg">
+  <link rel="alternate" hreflang="${chinese?'en':'zh-Hant'}" href="${other}">
+  <link rel="preload" href="${root}assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>`}
+  <link rel="stylesheet" href="${root}site.css">
+  <noscript><style>.menu-toggle,.art canvas{display:none}.mobile-contact{display:none}.contact-link{display:inline-flex}@media(max-width:650px){.contact-link{display:none}.mobile-contact{display:flex}.header{position:static}.masthead{height:auto;padding-block:12px;flex-wrap:wrap}.masthead nav{display:flex;position:static;order:3;gap:12px;flex-wrap:wrap;padding:0;background:none;box-shadow:none}.masthead nav a{font-size:14px;border:0}.opening{padding-top:40px}}</style></noscript>
+  <script src="${root}ink.js" defer></script>
+  <script src="${root}site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">${t.skip}</a>
+  <header class="header">
+    <div class="wrap masthead">
+      <a class="brand" href="#top" aria-label="${t.home}"><img id="logo" alt="Dovery" src="${root}assets/dovery.svg" width="670" height="128"></a>
+      <nav id="menu" aria-label="${t.navigation}">
+        ${links}
+        <a class="mobile-contact" href="#contact">${t.contact} ${icon('diagonal')}</a>
+      </nav>
+      <div class="tools">
+        <a class="lang" href="${other}" aria-label="${t.switchLabel}" hreflang="${chinese?'en':'zh-Hant'}">${icon('globe')}<span>${chinese?'EN':'繁中'}</span></a>
+        <a class="pill contact-link" href="#contact">${t.contact}${icon('diagonal')}</a>
+        <button class="menu-toggle" aria-label="${t.menu}" aria-controls="menu" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-label="${t.carousel}">
+      <div class="wrap opening">
+        <div class="statements" aria-live="polite" aria-atomic="true">
+          ${t.hero.map(([line,em,body,cta,id],i)=>`<div class="statement"${i?' inert aria-hidden="true"':''}>
+            <h1>${line}<em>${em}</em></h1>
+            <p>${body}</p>
+            <a class="pill primary" href="#${id}">${cta}${icon('down')}</a>
+          </div>`).join('\n          ')}
+        </div>
+        <div class="art" aria-hidden="true">
+          <img class="still" src="${root}assets/ink.webp" width="1500" height="1500" alt="">
+          <canvas id="ink"></canvas>
+        </div>
+        <div class="hero-base">
+          <a class="scroll" href="#about">${icon('down')}${t.explore}</a>
+          <div class="controls" hidden>
+            <button id="motion" type="button" aria-label="${t.pause}" data-play="${t.play}" data-pause="${t.pause}">${icon('pause')}${icon('play')}</button>
+            <div class="counter" aria-hidden="true"><span id="current">01</span><span class="progress"></span>03</div>
+            <button class="circle" id="prev" aria-label="${t.prev}">${icon('left')}</button>
+            <button class="circle" id="next" aria-label="${t.next}">${icon('right')}</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap spaced about" id="about">
+      <div class="about-main reveal">
+        ${label(t.about)}
+        <h2>${heading(t.intro)}</h2>
+      </div>
+      <div class="copy reveal">${t.aboutCopy.map(line=>`<p>${line}</p>`).join('')}</div>
+    </section>
+    <section id="sustainability" class="impact">
+      <div class="wrap spaced pair">
+        <div class="impact-intro reveal">
+          ${label(t.sustainability)}
+          <h2>${heading(t.energyHeading)}</h2>
+          <p>${t.energyCopy}</p>
+        </div>
+        <div class="model reveal">
+          <h3>${t.comparison}</h3>
+          <div class="result"><strong id="saving">${Math.round(defaults.saving)}%</strong><span>${t.reduction}</span></div>
+          <div class="metric"><span>LCD</span><span>${defaults.lcd.toFixed(1)} ${t.annual}</span></div>
+          <div class="bar"></div>
+          <div class="metric"><span>ePaper</span><span><span id="paper-kwh">${defaults.paper.toFixed(1)}</span> ${t.annual}</span></div>
+          <div class="bar"><span id="paper-bar"></span></div>
+          <div class="range" hidden>
+            <label for="changes">${t.refreshes}<output for="changes">12</output></label>
+            <input type="range" min="1" max="240" value="12" id="changes">
+          </div>
+          <details>
+            <summary>${t.calculation} ${icon('plus')}</summary>
+            <p>${t.assumptions}</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="technology" class="wrap spaced pair tech">
+      <div class="tech-info reveal">
+        ${label(t.tech)}
+        <h2>${heading(t.techTitle)}</h2>
+        <div class="chapters">
+          ${t.chapters.map(([title,body],i)=>`<details name="technology"${i?'':' open'}>
+            <summary><small>${number(i)}</small>${title}${icon('plus')}</summary>
+            <p>${body}</p>
+          </details>`).join('\n          ')}
+        </div>
+      </div>
+      <div class="tech-photo stack reveal">
+        ${techImages.map((name,i)=>`<img ${i?'aria-hidden="true" ':''}src="${root}assets/images/${name}.webp" ${i?'loading="lazy"':'fetchpriority="low"'} alt="${t.chapters[i][2]}">`).join('\n        ')}
+        <button id="inspect" type="button" aria-label="${t.zoom}" aria-pressed="false" hidden>${icon('magnify')}</button>
+      </div>
+    </section>
+    <section id="work" class="work spaced">
+      <div class="wrap">
+        <div class="project-heading reveal">
+          <div>
+            ${label(t.work)}
+            <h2>${t.projectName}</h2>
+          </div>
+          <p>${t.projectCopy}</p>
+          <a class="text-link" href="${url}${chinese?'zh/':''}">${t.projectLink} ${icon('diagonal')}</a>
+        </div>
+        <div class="gallery stack reveal">
+          ${projects.map((name,i)=>`<img ${i?'aria-hidden="true" ':''}src="${root}assets/images/${name}.webp" ${i?'loading="lazy"':'fetchpriority="low"'} alt="${t.scenes[i][1]}">`).join('\n          ')}
+          <div class="choices" role="group" aria-label="${t.spaces}" hidden>
+            ${t.scenes.map(([name],i)=>`<button aria-pressed="${!i}">${name}</button>`).join('\n            ')}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="contact" class="wrap">
+    <div class="footer-main">
+      <div>
+        ${label(t.contact)}
+        <h2>${heading(t.footer)}</h2>
+        <div class="mail"><a href="mailto:info@dovery.com" class="text-link">info@dovery.com${icon('diagonal')}</a>
+          <button id="copy" hidden class="circle" aria-label="${t.copy}" data-success="${t.copied}" data-error="${t.copyError}">${icon('copy')}</button>
+          <span class="copy-message" role="status"></span>
+        </div>
+      </div>
+      <address><strong>Dovery Design Limited</strong><br>${t.address}</address>
+    </div>
+    <a class="signature" href="#top" aria-label="${t.home}">${signature}</a>
+    <div class="end"><span>© ${new Date().getUTCFullYear()} Dovery Design Limited</span><a href="#top">${t.back} ${icon('up')}</a></div>
+  </footer>
+</body>
+</html>
+`;
+}
+
+mkdirSync('zh', {recursive: true});
+writeFileSync('index.html',render(en));
+writeFileSync('zh/index.html',render(zh));
+const model = readFileSync('src/energy.mjs','utf8').replace('export function','function');
+writeFileSync('site.js',model + '\n' + readFileSync('src/interactions.js','utf8'));

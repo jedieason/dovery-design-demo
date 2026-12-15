@@ -1,0 +1,76 @@
+export const en = {
+  lang: 'en', switchTo: '繁體中文', switchLabel: 'Switch to Traditional Chinese', title: 'Dovery Design — Colour ePaper and sustainable display design',
+  description: 'Dovery Design is a Hong Kong design studio creating low-power colour ePaper displays. Explore our approach to sustainability, materials and image processing.',
+  home: 'Dovery Design home', skip: 'Skip to content', menu: 'Menu', navigation: 'Main navigation',
+  navigationLinks: ['About', 'Sustainability', 'Technology', 'Our work'],
+  contact: 'Get in touch', explore: 'Scroll to explore',
+  hero: [
+    ['Design for a', 'lighter world.', 'At Dovery Design, we create colour ePaper displays that use less energy and reduce the need for reprints.', 'Discover Dovery', 'about'],
+    ['Colour in', 'natural light.', 'Our ePaper displays reflect the light around them, giving images the appearance of print.', 'Explore ePaper', 'technology'],
+    ['Still images.', 'Less power.', 'An ePaper panel holds an image without power. See how much energy that can save in a year.', 'Explore the impact', 'sustainability']
+  ],
+  carousel: 'Dovery design principles', prev: 'Previous scene', next: 'Next scene', pause: 'Pause motion', play: 'Resume motion',
+  about: 'About Dovery',
+  intro: ['What if a display could be as quiet', 'as a page?'],
+  aboutCopy: [
+    'Dovery Design is a Hong Kong studio. We design the frame, develop the software that updates it and build the colour engine that turns photographs into patterns of ink.',
+    'On a shop counter, a new collection can mean another round of printing, shipping and fitting signs. Our aim is to let a shop change the story as often as it likes and keep the same display.'
+  ],
+  sustainability: 'Sustainability', energyHeading: ['A year without', 'a backlight.'],
+  energyCopy: 'A conventional LCD keeps its backlight on while a picture is visible. An ePaper panel uses energy to move pigment when the image changes, then holds it in place. The electronics can still draw standby power.',
+  comparison: 'Annual electricity estimate', reduction: 'less electricity in this example', annual: 'kWh / year', refreshes: 'Image changes per day',
+  calculation: 'How we calculate this', assumptions: 'We compare two roughly 32-inch displays over 365 days. The LCD runs at 41 W for 12 hours a day. The ePaper display draws 8.3 W for 60 seconds per change. Both draw 0.5 W for the remaining time. This estimates electricity use only. Actual consumption varies by model and settings.',
+  tech: 'Technology', techTitle: ['A closer look', 'at ePaper.'],
+  zoom: 'Magnify display detail',
+  chapters: [
+    ['Reflected light', 'Like a sheet of paper, the surface reflects the light in the room. The image softens at dusk and brightens by a window, without a backlight.', 'A close view of a matte ePaper surface in a wood frame'],
+    ['Six base colours', 'An electric field moves particles of four different inks. The E Ink Spectra™ 6 panels we use combine them to produce six base colours, including the reds and yellows that give this bottle its amber tone.', 'Photograph of an amber perfume bottle as it appears on an ePaper panel'],
+    ['PercepTone®', 'We developed PercepTone® to translate a photograph into a pattern of tiny pigment dots. The eye blends them into smooth gradients, while fine details like leaves and brushstrokes stay distinct.', 'Macro photograph of pigment dots on a colour ePaper panel']
+  ],
+  work: 'Our work', projectName: 'Inkoo Life', projectCopy: 'Inkoo Life is our collection of wireless colour ePaper frames. The same frame can show a seasonal campaign in a boutique or a favourite painting at home.', projectLink: 'Visit Inkoo Life',
+  spaces: 'See Inkoo Life in context', scenes: [
+    ['Fragrance', 'An ePaper display showing a perfume campaign beside the bottle on a marble counter'],
+    ['Fashion', 'A seasonal lookbook on a wooden display among clothing and accessories'],
+    ['Home', 'A painting on ePaper above a wooden console in afternoon light']
+  ],
+  address: 'Room 02, 12/F, Bonham Commercial Centre<br>44–46 Bonham Strand West<br>Sheung Wan, Hong Kong',
+  footer: ['Let’s work', 'together.'], copy: 'Copy email address', copied: 'Address copied', copyError: 'Select the address to copy it.', back: 'Back to top'
+};
+
+export const zh = {
+  lang: 'zh-Hant', switchTo: 'English', switchLabel: '切換至英文', title: 'Dovery Design — 彩色電子紙與永續顯示設計',
+  description: 'Dovery Design 是香港的設計團隊。我們將工業設計、色彩科學與軟件結合，研發低耗電的彩色電子紙顯示技術，減少日常用電與重複印刷。',
+  home: 'Dovery Design 首頁', skip: '跳至主要內容', menu: '選單', navigation: '主要導覽',
+  navigationLinks: ['關於我們', '永續設計', '電子紙技術', '設計作品'],
+  contact: '聯絡我們', explore: '向下探索',
+  hero: [
+    ['用設計，', '為地球減負。', 'Dovery Design 以彩色電子紙設計低耗電顯示器，減少日常用電，也讓一幅幅海報不再需要反覆印刷。', '認識 Dovery', 'about'],
+    ['借自然光，', '呈現色彩。', '電子紙反射周圍的光線，讓影像呈現如紙上油墨般自然的色彩。', '探索電子紙', 'technology'],
+    ['畫面停留，', '耗電更少。', '電子紙更新後，面板無需持續供電便能保留影像。看看一年下來，可以節省多少用電。', '了解節能效益', 'sustainability']
+  ],
+  carousel: 'Dovery 設計理念', prev: '上一幅', next: '下一幅', pause: '暫停動態效果', play: '繼續動態效果',
+  about: '關於 Dovery', intro: ['如果顯示器也能像一張紙，','靜靜融入生活？'],
+  aboutCopy: [
+    'Dovery Design 是來自香港的設計團隊。我們設計相框、開發更新畫面的軟件，也研發將相片轉化為細小色點的影像處理技術。',
+    '每逢新品上市，店舖往往要重新印刷、運送和安裝宣傳海報。我們希望店舖可以沿用同一個顯示器，按需要隨時更換宣傳內容。'
+  ],
+  sustainability: '永續設計', energyHeading: ['省去背光，', '一年能省多少電？'],
+  energyCopy: '傳統液晶顯示器需要持續開啟背光。電子紙面板只在更換畫面時用電移動顏料，畫面靜止後便能保留影像。其他電子元件在待機時仍可能消耗電力。',
+  comparison: '全年用電量估算', reduction: '此情境下預計節省的用電比例', annual: '度電／年', refreshes: '每日換圖次數',
+  calculation: '估算方式', assumptions: '以兩部約 32 吋的顯示器使用 365 天計算。液晶顯示器每天以 41 W 運作 12 小時，電子紙每次更新以 8.3 W 運作 60 秒，兩者其餘時間均以 0.5 W 待機。估算僅涵蓋用電量，實際耗電視乎機型和設定而定。',
+  tech: '電子紙技術', techTitle: ['細看彩色', '電子紙。'],
+  zoom: '放大顯示細節',
+  chapters: [
+    ['反射環境光', '電子紙像普通紙張一樣反射環境光。靠近窗邊時畫面自然明亮，日落時則變得柔和，全程無需背光。', '木框中的霧面電子紙特寫'],
+    ['六種基礎色彩', '我們使用的 E Ink Spectra™ 6 面板以電場控制四種電子墨水的微粒，組合出六種基礎色彩。以這張香水照片為例，紅色與黃色的搭配，讓瓶身呈現溫潤的琥珀色。', '實拍電子紙上呈現的琥珀色香水瓶'],
+    ['PercepTone®', '我們自家研發的 PercepTone® 影像處理技術，將照片轉化為細小色點。人眼會把它們融合成平滑的漸層，同時保留葉片和筆觸的細節。','彩色電子紙上顏料微粒的微距照片']
+  ],
+  work: '設計作品', projectName: 'Inkoo Life', projectCopy: '我們的彩色電子紙相框系列，將設計理念帶到香水專櫃、時裝店與家居空間。透過無線更新，同一個相框就能展現不同風景。', projectLink: '前往 Inkoo Life',
+  spaces: '探索 Inkoo Life 的使用場景', scenes: [
+    ['香氛','大理石專櫃上的香水瓶與電子紙廣告'],
+    ['時裝','展示當季造型的木框電子紙與服飾配件'],
+    ['家居','午後陽光下，木櫃上方的電子紙名畫']
+  ],
+  address: '香港上環文咸西街 44–46 號<br>南北行商業中心 12 樓 02 室',
+  footer: ['一起開展', '新計劃。'], copy: '複製電郵地址', copied: '已複製地址', copyError: '請選取電郵地址以複製。', back: '回到頁首'
+};
