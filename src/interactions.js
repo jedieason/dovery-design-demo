@@ -81,6 +81,7 @@
   }
   function selectCaption(next) {
     index = next;
+    animateInk(true,index);
     descriptions.forEach((p,i) => {
       if (i === index) p.removeAttribute('aria-hidden');
       else p.setAttribute('aria-hidden','true');
@@ -103,7 +104,7 @@
     timer = setTimeout(tick, complete ? hold : count === 0 ? 220 : erasing ? 36 : 73);
   }
   function syncCaption() {
-    animateInk(!paused);
+    animateInk(!paused && visible && !document.hidden,index);
     clearTimeout(timer);
     caption.disabled = motionPreference.matches;
     caption.setAttribute('aria-label',paused ? caption.dataset.play : caption.dataset.pause);

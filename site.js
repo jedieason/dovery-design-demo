@@ -7,45 +7,39 @@ function estimate(changes) {
   return {lcd, paper, saving: 100 * (1 - paper / lcd)};
 }
 
-// Fixed cells, like a printed halftone. A 4 × 4 Bayer matrix determines
-// which cells take ink at each shade, from solid ridges to fine mist.
-function pigmentField(canvas, motion) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return () => {};
-  const hero = canvas.parentElement;
-  const button = hero.querySelector('.primary');
-  // Dusty red, slate blue, sage and ochre cool to a single blue print.
-  const blue = [38,76,127];
-  const inks = [[171,112,111],[76,106,148],[101,140,126],[188,153,88]];
-  const palettes = inks.map(ink => Array.from({length:25},(_,i)=>{
-    const rgb = ink.map((channel,c)=>Math.round(channel+(blue[c]-channel)*i/24));
-    return 'rgb('+rgb.join(',')+')';
-  }));
+// All three illustrations share one halftone grid. Coordinates start at
+// the bottom of the hero so the artwork grows into the available margins.
+function pigmentPrints(width,height,depth) {
+  const {sin,cos,exp,abs,max,min,hypot,PI} = Math;
+  const clamp = n => max(0,min(1,n));
+  const hill = x => exp(-x*x);
+  const pitch = max(3,Math.round(width/355));
+  const cols = Math.ceil(width/pitch);
+  const unit = min(height,width*1.05,depth*6.1,depth*1.86+max(0,width-800));
   const bayer = [
      0,  8,  2, 10,
     12,  4, 14,  6,
      3, 11,  1,  9,
     15,  7, 13,  5
   ];
-  const clamp = n => Math.max(0,Math.min(1,n));
-  const smooth = x => x*x*(3-2*x);
-  const hill = x => Math.exp(-x*x);
-  const period = 13400;
-  const lead = 2650; // Start the next pass while the last print is still visible.
-  const dryTime = 1180;
-  let width, height, layers, lastLanding;
-  let visible = false, playing = false, frame, timer;
-  let elapsed = 0, started = null;
-  let title, copy;
+  const leaves = [], sunrise = [], peaks = [];
+  function print(sheet,i,j,tint,layer) {
+    const rank = (bayer[(j%4)*4+i%4]+.5)/16;
+    const value = clamp((tint-.36*rank)/.64);
+    if (!value) return;
+    sheet.push({
+      x:(i+.5)*pitch, y:height-(j+.5)*pitch, layer,
+      size:pitch*(.17+.225*value), opacity:.17+.63*value
+    });
+  }
 
-  // Sample the same four ridgelines at any viewport size.
   function sample(i) {
-    const n = Math.sin(i*123.451)*7543;
+    const n = sin(i*123.451)*7543;
     return n-Math.floor(n)-.5;
   }
   function noise(x) {
-    const i = Math.floor(x);
-    return sample(i)+(sample(i+1)-sample(i))*smooth(x-i);
+    const i = Math.floor(x), f = x-i;
+    return sample(i)+(sample(i+1)-sample(i))*f*f*(3-2*f);
   }
   function ridges(x) {
     return [
@@ -60,6 +54,166 @@ function pigmentField(canvas, motion) {
     });
   }
 
+  // Each sprig follows a quadratic stem. Leaves are specified by their
+  // attachment point, tip, half-width and curvature in local coordinates.
+  function sprig(start,mid,end,light,blades) {
+    const at = (t,axis) => (1-t)**2*start[axis]+2*t*(1-t)*mid[axis]+t*t*end[axis];
+    const parts = [];
+    function segment(x,y,tx,ty,r,bend,stem) {
+      const dx=tx-x, dy=ty-y;
+      const length=hypot(dx,dy);
+      parts.push({x,y,dx:dx/length,dy:dy/length,length,r,bend,stem,
+        left:min(x,tx)-r-abs(bend),right:max(x,tx)+r+abs(bend)});
+    }
+    for(let i=0;i<24;i++){
+      const a=i/24,b=(i+1)/24;
+      segment(at(a,0),at(a,1),at(b,0),at(b,1),.015-.007*a,0,true);
+    }
+    for(const [t,x,y,r,bend] of blades) segment(at(t,0),at(t,1),x,y,r,bend,false);
+    return {parts,light};
+  }
+  const left = [
+    sprig([-.12,-.15],[.03,.4],[.53,.6],.89,[
+      [.29,-.12,.53,.101,-.04],[.36,.46,.19,.099,.062],
+      [.55,-.055,.92,.11,-.048],[.68,.69,.4,.11,.028],
+      [.84,.39,1.04,.102,-.041],[1,.85,.85,.097,-.041]
+    ]),
+    sprig([.08,-.12],[.49,.15],[.94,.13],.65,[
+      [.26,.018,.185,.067,.032],[.39,.69,-.065,.075,.04],
+      [.58,.74,.32,.075,-.048],[.79,1.056,-.055,.07,.01],
+      [1,1.29,.23,.052,-.025]
+    ])
+  ];
+  const right = [
+    sprig([-.16,-.09],[.36,.16],[.45,.69],.67,[
+      [.26,-.09,.56,.123,-.066],[.38,.55,.195,.078,.044],
+      [.55,.018,.82,.102,.048],[.66,.8,.5,.094,.032],
+      [.84,.186,.94,.092,.029],[1,.51,1.08,.107,-.044]
+    ]),
+    sprig([.09,-.16],[.55,.06],[.83,.26],.95,[
+      [.33,.7,-.07,.095,.008],[.55,.62,.39,.075,.032],
+      [.7,1.12,.052,.075,.055],[1,1.11,.49,.085,.024]
+    ])
+  ];
+  function foliage(i,x) {
+    const side = x<width/2 ? left : right;
+    const w = width*.34, h = unit*.42;
+    const stemWidth = pitch*.73/min(w,h);
+    const u = min(x,width-x)/w;
+    const branches = side.map(({parts,light})=>({
+      light, parts:parts.filter(p=>u>=p.left && u<=p.right)
+    }));
+    for(let j=0;j*pitch<1.12*h;j++){
+      const v = (j+.5)*pitch/h;
+      let tint=0;
+      for(const {parts,light} of branches) {
+        for(const p of parts) {
+          const t = ((u-p.x)*p.dx+(v-p.y)*p.dy)/p.length;
+          if(t<=0 || t>=1) continue;
+          const d = (v-p.y)*p.dx-(u-p.x)*p.dy;
+          if(p.stem) {
+            if(abs(d)<max(stemWidth,p.r)) tint=max(tint,light*.93);
+            continue;
+          }
+          const arc = sin(PI*t);
+          const off = (d-p.bend*arc)/(p.r*arc**.77);
+          if(abs(off)>=1) continue;
+          const veins = cos((t-abs(off)*.135)*PI*18);
+          const fold = off>0 ? .78 : .49;
+          tint = light*(abs(off)<.047 ? .11 : fold+.16*arc-.17*abs(off)+.11*veins);
+        }
+      }
+      if(tint>0) print(leaves,i,j,tint,clamp(v)*3);
+    }
+  }
+
+  const horizon = min(depth*.59,unit*.158);
+  const radius = min(width*.094,unit*.141);
+  const sunX = width*.819;
+  function light(i,x) {
+    const u=x/width, dx=(x-sunX)/radius;
+    for(let j=0;j*pitch<horizon+radius*2;j++) {
+      const y=(j+.5)*pitch;
+      if(y>=horizon) {
+        const dy = (y-horizon)/radius;
+        const r = hypot(dx,dy-.68);
+        if(r<=1) {
+          const slits = dy<.52 && j%4===0;
+          if(!slits) print(sunrise,i,j,.39+dy*.29+.08*(1-r),0);
+        } else if (u<.35) {
+          const cloud = .83+.21*noise(16*u)+.13*noise(38*u)+.073*noise(98*u);
+          const edge = hill((u-.08)*6.3);
+          const distance = dy-cloud;
+          const mist = (distance>0 ? hill(distance*7) : hill(distance*3.8))*edge;
+          const streak = hill((dy-.258-.041*noise(27*u))*13)*hill((u-.189)*7.2);
+          print(sunrise,i,j,(mist+.68*streak)*(.43+.21*noise(j*.7))*clamp((.35-u)/.1),0);
+        }
+      } else {
+        const t = (horizon-y)/horizon;
+        const wind = noise(25*u+17*j);
+        const swell = sin(53*u+6*t+4*noise(8*u+j));
+        const line = noise(j*.86)*.46+wind*.41+swell*.13+.16*sin(13*u+27*t+3*noise(u*5+8*t));
+        const glitter = hill(dx/(.48+.92*t))*(.45+wind);
+        const tint = .39+.13*t+line-glitter;
+        print(sunrise,i,j,tint,1+2*t);
+      }
+    }
+  }
+
+  for(let i=0;i<cols;i++) {
+    const x=(i+.5)*pitch;
+    foliage(i,x);
+    light(i,x);
+    const levels=ridges(x/width);
+    const top=max(...levels)*unit;
+    for(let j=0;j*pitch<top;j++) {
+      const altitude=(j+.5)*pitch/unit;
+      let k=levels.length-1;
+      while(k>=0 && levels[k]<altitude) k--;
+      if(k<0) continue;
+      const tint=(.395+k*.17)*(.10+.90*exp(-(levels[k]-altitude)*(k===3?9:14)));
+      print(peaks,i,j,tint,k);
+    }
+  }
+  return [leaves,sunrise,peaks];
+}
+
+// The caption timer is the only scene clock. Every grain keeps its own
+// colour and path characteristics as it moves between the three prints.
+function pigmentField(canvas, motion) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  const hero = canvas.parentElement;
+  const button = hero.querySelector('.primary');
+  const blue = [38,76,127];
+  const inks = [[171,112,111],[76,106,148],[101,140,126],[188,153,88]];
+  const palettes = inks.map(ink => Array.from({length:25},(_,i)=>{
+    const rgb = ink.map((channel,c)=>Math.round(channel+(blue[c]-channel)*i/24));
+    return 'rgb('+rgb.join(',')+')';
+  }));
+  const clamp = n => Math.max(0,Math.min(1,n));
+  const smooth = x => x*x*(3-2*x);
+  let width, height, title, copy, travel, dots;
+  let playing = false, frame, elapsed = 0, started = null;
+  let scene = 0, previous = -1;
+
+  // Match nearby dots in vertical strips so they cross the page in small
+  // coherent groups. Several grains can share a cell in a sparser print.
+  function assign(sheet,count) {
+    const strip = p => Math.floor(p.x/20);
+    sheet.sort((a,b)=>strip(a)-strip(b) || a.y-b.y);
+    const targets = [];
+    for (let i=0; i<sheet.length; i++) {
+      const end = Math.round((i+1)*count/sheet.length);
+      const amount = end-targets.length;
+      const point = sheet[i];
+      const opacity = 1-(1-point.opacity)**(1/amount);
+      const target = {...point,opacity};
+      while (targets.length<end) targets.push(target);
+    }
+    return targets;
+  }
+
   function compose() {
     width = hero.clientWidth;
     height = hero.clientHeight;
@@ -67,64 +221,29 @@ function pigmentField(canvas, motion) {
     canvas.width = Math.round(width*scale);
     canvas.height = Math.round(height*scale);
     ctx.setTransform(scale,0,0,scale,0,0);
-    const mobile = width <= 740;
     const depth = height-button.offsetTop-button.offsetHeight;
-    const unit = Math.min(height, width*1.05, depth*(mobile ? 1.86 : 6.1));
-    const pitch = Math.max(3,Math.round(width/355));
-    const cols = Math.ceil(width/pitch);
-    const travel = Math.min(unit*.37,width*.22,310);
+    const sheets = pigmentPrints(width,height,depth);
+    const count = Math.max(...sheets.map(sheet=>sheet.length));
+    const targets = sheets.map(sheet=>assign(sheet,count));
     const mark = hero.querySelector('.hero-mark');
     title = {half:mark.offsetWidth/2+8, top:mark.offsetTop-20, bottom:mark.offsetTop+mark.offsetHeight+20};
     copy = {half:Math.min(width*.47,Math.max(260,width*.19)), top:title.bottom, bottom:height-depth+10};
-    layers = [[],[],[],[]];
-    lastLanding = 0;
-    // A seeded stream keeps the same flakes together between frames.
+    travel = Math.min(height*.37,width*.22,depth*1.9,310);
     let seed = 1701;
     function random() {
       seed = (seed * 16807) % 2147483647;
       return seed/2147483647;
     }
-    for(let i=0; i<cols; i++) {
-      const x = (i+.5)*pitch;
-      const u = x/width;
-      const levels = ridges(u);
-      const top = Math.max(...levels)*unit;
-      for(let j=0; j*pitch<top; j++) {
-        const altitude = (j+.5)*pitch/unit;
-        // The nearest visible ridge wins. Its base fades into the valley.
-        let k = levels.length-1;
-        while(k>=0 && levels[k]<altitude) k--;
-        if(k<0) continue;
-        const below = levels[k]-altitude;
-        const tint = (.395+k*.17)*(.10+.90*Math.exp(-below*(k===3?9:14)));
-        const rank = (bayer[(j%4)*4+i%4]+.5)/16;
-        const value = clamp((tint-.36*rank)/.64);
-        if(!value) continue;
-
-        // Nearby grains travel in the same gust. Arrival runs from distant
-        // peaks to foreground, with a rough edge along each advancing crest.
-        const edge = Math.abs(2*u-1);
-        const gust = noise(9*u+altitude*3+19*k);
-        const sweep = k%2 ? u : 1-u;
-        const landing = 1470+k*980+sweep*1490+gust*530+random()*435+below*950;
-        const weight = random();
-        const spread = travel*(.32+.9*weight);
-        const side = u<.5 ? -1 : 1;
-        const lift = smooth(clamp((edge-.29)*2.2));
-        const mix = random()*16;
-        const shade = mix < 3 ? 0 : mix < 9 ? 1 : mix < 13 ? 2 : 3;
-        layers[k].push({
-          x, y:height-(j+.5)*pitch, size:pitch*(.17+.225*value),
-          opacity:.17+.63*value, palette:palettes[shade],
-          landing, duration:1520+weight*960+random()*380,
-          dx:spread*(side*(.16+1.1*gust)+random()-.5),
-          dy:spread*(.48-1.15*lift+(random()-.5)*1.35),
-          bend:spread*(gust+.27*(random()-.5)), phase:random()*Math.PI*2,
-          flake:random()<.075 ? 1.15+random()*1.6 : 0
-        });
-        lastLanding = Math.max(landing,lastLanding);
-      }
-    }
+    dots = Array.from({length:count},(_,i)=>{
+      const points = targets.map(sheet=>sheet[i]);
+      const mix = random()*16;
+      const shade = mix < 3 ? 0 : mix < 9 ? 1 : mix < 13 ? 2 : 3;
+      return {
+        points, palette:palettes[shade], lag:random(), weight:random(),
+        dx:random()-.5, dy:random()-.5, phase:random()*Math.PI*2,
+        flake:random()<.075 ? 1.15+random()*1.6 : 0
+      };
+    });
     sync();
   }
 
@@ -132,91 +251,93 @@ function pigmentField(canvas, motion) {
     return Math.max(Math.abs(x-width/2)-box.half,box.top-y,y-box.bottom);
   }
 
-  function render(cycle,repeat) {
+  function render(time) {
+    const opening = previous<0;
     ctx.clearRect(0,0,width,height);
-    for (const layer of layers) {
-      for (const dot of layer) {
-        const remaining = dot.landing-cycle;
-        let x=dot.x, y=dot.y, size=dot.size, opacity=dot.opacity;
-        let shade=24, tilt=0, flutter=0;
-        if (remaining>0) {
-          const flight = remaining/dot.duration;
-          // Previous layers stay on the paper until the next pass reaches them.
-          if (flight>=1) {
-            if (!repeat) continue;
-            opacity *= smooth(clamp((flight-1)/.24));
-          } else {
-            const distance = flight*flight*(1.55-.55*flight);
-            const arc = 4*flight*(1-flight);
-            const wind = Math.sin(dot.phase+flight*5);
-            x += dot.dx*distance + dot.bend*arc*(.64+.28*wind);
-            y += dot.dy*distance + dot.bend*arc*.38*wind;
-            if (x<0 || x>width || y<0 || y>height) continue;
-            const margin = Math.min(clearance(x,y,title),clearance(x,y,copy));
-            const space = smooth(clamp(margin/34));
-            opacity = (.21+dot.opacity*.63)*smooth(clamp((1-flight)*3))*space;
-            opacity += (dot.opacity-opacity)*smooth(clamp(1-flight*6));
-            if (opacity<.004) continue;
-            shade=0;
-            size *= 1+arc*.32;
-            if (dot.flake) {
-              flutter = dot.flake*arc;
-              tilt = dot.phase+flight*6;
-            }
-          }
-        } else {
-          shade = Math.round(24*smooth(clamp(-remaining/dryTime)));
-        }
-        ctx.fillStyle = dot.palette[shade];
-        ctx.globalAlpha = opacity;
-        ctx.beginPath();
-        if (flutter>.3) {
-          // A few larger flecks turn edge-on, then fold down to dot size.
-          const a = size*(1+flutter);
-          const ax = a*Math.cos(tilt), ay = a*Math.sin(tilt);
-          const b = (.16+.5*Math.abs(Math.cos(tilt*1.65)));
-          ctx.moveTo(x-ax,y-ay);
-          ctx.lineTo(x-ay*b,y+ax*b);
-          ctx.lineTo(x+ax,y+ay);
-          ctx.lineTo(x+ay*b*.72,y-ax*b*.72);
-          ctx.closePath();
-        } else {
-          ctx.arc(x,y,size,0,2*Math.PI);
-        }
-        ctx.fill();
+    for (const dot of dots) {
+      const to = dot.points[scene];
+      const from = opening ? null : dot.points[previous];
+      const u = to.x/width;
+      const order = .48*to.layer/3+.31*(scene===1 ? 1-u : u)+.21*dot.lag;
+      const delay = order*(opening ? 1420 : 890);
+      const duration = (opening ? 1600 : 980)+dot.weight*(opening ? 540 : 410);
+      const t = clamp((time-delay)/duration);
+      if (opening && t===0) continue;
+      let x=to.x, y=to.y, size=to.size, opacity=to.opacity;
+      let flutter=0, tilt=0;
+      let shade = Math.round(24*smooth(clamp((time-delay-duration)/630)));
+
+      if (t<1) {
+        const p = smooth(t);
+        const arc = 4*t*(1-t);
+        const gust = Math.sin(18*u+to.layer*1.4);
+        const wind = Math.sin(dot.phase+5*t);
+        const span = travel*(.35+.7*dot.weight);
+        const side = u<.5 ? -1 : 1;
+        // The first print gathers from loose dust. Subsequent paths begin
+        // exactly at the previous print, including size and opacity.
+        const sx = from ? from.x : to.x+span*(dot.dx+.31*side);
+        const sy = from ? from.y : to.y+span*(1.35*dot.dy-.43);
+        x += (sx-to.x)*(1-p)+span*arc*(.18*gust+.32*dot.dx+.08*wind);
+        y += (sy-to.y)*(1-p)+span*arc*(.23*dot.dy-.17+.09*wind);
+        if (x<0 || x>width || y<0 || y>height) continue;
+        const margin = Math.min(clearance(x,y,title),clearance(x,y,copy));
+        const space = smooth(clamp(margin/34));
+        const sourceOpacity = from ? from.opacity : 0;
+        opacity = sourceOpacity+(opacity-sourceOpacity)*p;
+        opacity += (.41-opacity)*arc*.76;
+        opacity *= 1-(1-space)*smooth(clamp(arc*2));
+        if (opacity<.004) continue;
+        size += ((from ? from.size : size*.45)-size)*(1-p);
+        size *= 1+.36*arc;
+        shade = opening ? 0 : Math.round(24*(1-smooth(clamp(t*4))));
+        flutter = dot.flake*arc;
+        tilt = dot.phase+(1-t)*6;
       }
+      ctx.fillStyle = dot.palette[shade];
+      ctx.globalAlpha = opacity;
+      ctx.beginPath();
+      if (flutter>.3) {
+        const a = size*(1+flutter);
+        const ax = a*Math.cos(tilt), ay = a*Math.sin(tilt);
+        const b = .16+.5*Math.abs(Math.cos(tilt*1.65));
+        ctx.moveTo(x-ax,y-ay);
+        ctx.lineTo(x-ay*b,y+ax*b);
+        ctx.lineTo(x+ax,y+ay);
+        ctx.lineTo(x+ay*b*.72,y-ax*b*.72);
+        ctx.closePath();
+      } else {
+        ctx.arc(x,y,size,0,2*Math.PI);
+      }
+      ctx.fill();
     }
   }
 
+  // Once the ink settles the canvas stays untouched until the caption changes.
   function tick(now) {
     const time = elapsed+Math.max(0,now-started);
-    const cycle = (time+lead)%period-lead;
-    render(cycle,time>=period-lead);
-    // Leave the completed picture untouched during the hold.
-    if (cycle>=lastLanding+dryTime) {
-      timer = setTimeout(()=>{ frame=requestAnimationFrame(tick); },period-lead-cycle);
-    } else {
-      frame=requestAnimationFrame(tick);
-    }
+    render(time);
+    if (time<(previous<0 ? 4190 : 2910)) frame=requestAnimationFrame(tick);
   }
   function sync() {
     cancelAnimationFrame(frame);
-    clearTimeout(timer);
     const now = performance.now();
     if (started!==null) elapsed += now-started;
     started = null;
-    if (!visible || !layers || document.hidden) return;
-    if (motion.matches) return render(lastLanding+dryTime,false);
-    if (!playing) return render((elapsed+lead)%period-lead,elapsed>=period-lead);
+    if (!dots) return;
+    if (motion.matches) return render(Infinity);
+    if (!playing) return render(elapsed);
     started = now;
     tick(now);
   }
   new ResizeObserver(compose).observe(hero);
-  new IntersectionObserver(([entry])=>{
-    visible = entry.isIntersecting;
-    sync();
-  }).observe(hero);
-  return running => {
+  return (running,index) => {
+    if (index!==scene) {
+      previous = scene;
+      scene = index;
+      elapsed = 0;
+      started = null;
+    }
     playing = running;
     sync();
   };
@@ -305,6 +426,7 @@ function pigmentField(canvas, motion) {
   }
   function selectCaption(next) {
     index = next;
+    animateInk(true,index);
     descriptions.forEach((p,i) => {
       if (i === index) p.removeAttribute('aria-hidden');
       else p.setAttribute('aria-hidden','true');
@@ -327,7 +449,7 @@ function pigmentField(canvas, motion) {
     timer = setTimeout(tick, complete ? hold : count === 0 ? 220 : erasing ? 36 : 73);
   }
   function syncCaption() {
-    animateInk(!paused);
+    animateInk(!paused && visible && !document.hidden,index);
     clearTimeout(timer);
     caption.disabled = motionPreference.matches;
     caption.setAttribute('aria-label',paused ? caption.dataset.play : caption.dataset.pause);

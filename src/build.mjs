@@ -203,5 +203,5 @@ for (const locale of locales) {
   writeFileSync(dir+'index.html',render(locale));
 }
 const model = readFileSync('src/energy.mjs','utf8').replace('export function','function');
-const scripts = ['src/pigments.js','src/interactions.js'].map(file => readFileSync(file,'utf8'));
+const scripts = ['src/prints.js','src/pigments.js','src/interactions.js'].map(file => readFileSync(file,'utf8'));
 writeFileSync('site.js',[model,...scripts].join('\n'));

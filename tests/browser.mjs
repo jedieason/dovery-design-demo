@@ -164,7 +164,7 @@ try {
   assert.equal((await button.boundingBox()).y,top);
   await fx.waitForFunction(()=>document.querySelector('#caption').textContent.trim()==='Colour in natural light.');
   assert.equal((await button.boundingBox()).y,top);
-  await fx.waitForFunction(()=>performance.now()>8400);
+  await fx.waitForFunction(()=>performance.now()>9400);
   assert.equal(await fx.evaluate(hasWarmInk),false);
   const resting = await ink.evaluate(canvas=>canvas.toDataURL());
   await fx.mouse.move(100,500);
@@ -203,24 +203,52 @@ try {
   await phone.clock.install({time:new Date('2026-01-01T00:00:00Z')});
   await phone.clock.pauseAt(new Date('2026-01-01T00:00:05Z'));
   await phone.goto(home);
-  const snapshot = async ms => {
-    await phone.clock.fastForward(ms);
-    await phone.clock.runFor(40);
-    return phone.locator('.pigments').evaluate(canvas=>canvas.toDataURL());
-  };
-  await phone.clock.runFor(100);
-  const forming = await snapshot(3000);
-  const settled = await snapshot(5500);
-  assert.ok(forming!==settled,'The mobile print assembles without touch');
+  // Wait for visibility and final font metrics before advancing virtual time.
+  await phone.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          observer.disconnect();
+          resolve();
+        }
+      });
+      observer.observe(document.querySelector('#caption'));
+    });
+  });
+  const phoneInk = phone.locator('.pigments');
+  const snapshot = () => phoneInk.evaluate(canvas=>canvas.toDataURL());
+  const activeScene = () => phone.locator('.descriptions p').evaluateAll(
+    labels=>labels.findIndex(label=>!label.hasAttribute('aria-hidden')));
+  await phone.clock.runFor(1200);
+  const forming = await snapshot();
+  await phone.clock.runFor(3200);
+  const leaves = await snapshot();
+  assert.equal(await activeScene(),0);
+  assert.ok(forming!==leaves,'The leaves assemble automatically');
   await phone.touchscreen.tap(55,756);
-  assert.ok(settled===await snapshot(600),'Touch does not restart the animation');
-  const replay = await snapshot(7200);
-  assert.ok(replay!==settled,'The next pass starts automatically');
-  await phone.locator('#caption').evaluate(el=>el.click());
-  const paused = await snapshot(400);
-  assert.ok(paused===await snapshot(600),'Pause freezes the composition');
-  await phone.locator('#caption').evaluate(el=>el.click());
-  assert.ok(paused!==await snapshot(500),'Resume continues assembly');
+  await phone.clock.runFor(300);
+  assert.ok(leaves===await snapshot(),'Touch leaves the print intact');
+  await phone.clock.runFor(1900);
+  assert.equal(await activeScene(),1);
+  const pause = () => phone.locator('#caption').evaluate(el=>el.click());
+  await pause();
+  const paused = await snapshot();
+  await phone.clock.runFor(1200);
+  assert.ok(paused===await snapshot(),'Pause freezes the transition');
+  await pause();
+  await phone.clock.runFor(3150);
+  const sun = await snapshot();
+  assert.equal(await activeScene(),1);
+  assert.ok(sun!==paused && sun!==leaves,'Natural light gets a new print');
+  await phone.clock.runFor(6200);
+  const mountains = await snapshot();
+  assert.equal(await activeScene(),2);
+  assert.ok(mountains!==leaves && mountains!==sun,'Still images gets a new print');
+  await phone.clock.runFor(7300);
+  assert.equal(await activeScene(),0);
+  assert.ok(await snapshot()===leaves,'The cycle returns to the first composition');
+  console.log('Checked the three caption-linked prints, touch, pause, resume and replay');
   await phone.close();
   const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   checkPage(basic);
