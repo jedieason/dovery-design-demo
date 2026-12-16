@@ -178,19 +178,12 @@ function pigmentPrints(width,height,depth) {
   return [leaves,sunrise,peaks];
 }
 
-// The caption timer is the only scene clock. Every grain keeps its own
-// colour and path characteristics as it moves between the three prints.
+// Each grain follows its own path as the captions change.
 function pigmentField(canvas, motion) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
   const hero = canvas.parentElement;
   const button = hero.querySelector('.primary');
-  const blue = [38,76,127];
-  const inks = [[171,112,111],[76,106,148],[101,140,126],[188,153,88]];
-  const palettes = inks.map(ink => Array.from({length:25},(_,i)=>{
-    const rgb = ink.map((channel,c)=>Math.round(channel+(blue[c]-channel)*i/24));
-    return 'rgb('+rgb.join(',')+')';
-  }));
   const clamp = n => Math.max(0,Math.min(1,n));
   const smooth = x => x*x*(3-2*x);
   let width, height, title, copy, travel, dots;
@@ -221,6 +214,7 @@ function pigmentField(canvas, motion) {
     canvas.width = Math.round(width*scale);
     canvas.height = Math.round(height*scale);
     ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.fillStyle = getComputedStyle(hero).getPropertyValue('--blue').trim();
     const depth = height-button.offsetTop-button.offsetHeight;
     const sheets = pigmentPrints(width,height,depth);
     const count = Math.max(...sheets.map(sheet=>sheet.length));
@@ -236,10 +230,8 @@ function pigmentField(canvas, motion) {
     }
     dots = Array.from({length:count},(_,i)=>{
       const points = targets.map(sheet=>sheet[i]);
-      const mix = random()*16;
-      const shade = mix < 3 ? 0 : mix < 9 ? 1 : mix < 13 ? 2 : 3;
       return {
-        points, palette:palettes[shade], lag:random(), weight:random(),
+        points, flightOpacity:.24+.14*random(), lag:random(), weight:random(),
         dx:random()-.5, dy:random()-.5, phase:random()*Math.PI*2,
         flake:random()<.075 ? 1.15+random()*1.6 : 0
       };
@@ -265,7 +257,6 @@ function pigmentField(canvas, motion) {
       if (opening && t===0) continue;
       let x=to.x, y=to.y, size=to.size, opacity=to.opacity;
       let flutter=0, tilt=0;
-      let shade = Math.round(24*smooth(clamp((time-delay-duration)/630)));
 
       if (t<1) {
         const p = smooth(t);
@@ -285,16 +276,14 @@ function pigmentField(canvas, motion) {
         const space = smooth(clamp(margin/34));
         const sourceOpacity = from ? from.opacity : 0;
         opacity = sourceOpacity+(opacity-sourceOpacity)*p;
-        opacity += (.41-opacity)*arc*.76;
+        opacity += (dot.flightOpacity-opacity)*arc*.76;
         opacity *= 1-(1-space)*smooth(clamp(arc*2));
         if (opacity<.004) continue;
         size += ((from ? from.size : size*.45)-size)*(1-p);
         size *= 1+.36*arc;
-        shade = opening ? 0 : Math.round(24*(1-smooth(clamp(t*4))));
         flutter = dot.flake*arc;
         tilt = dot.phase+(1-t)*6;
       }
-      ctx.fillStyle = dot.palette[shade];
       ctx.globalAlpha = opacity;
       ctx.beginPath();
       if (flutter>.3) {
@@ -317,7 +306,7 @@ function pigmentField(canvas, motion) {
   function tick(now) {
     const time = elapsed+Math.max(0,now-started);
     render(time);
-    if (time<(previous<0 ? 4190 : 2910)) frame=requestAnimationFrame(tick);
+    if (time<(previous<0 ? 3560 : 2280)) frame=requestAnimationFrame(tick);
   }
   function sync() {
     cancelAnimationFrame(frame);

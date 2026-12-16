@@ -145,17 +145,24 @@ try {
   const button = fx.locator('.primary');
   await fx.evaluate(()=>document.fonts.ready);
   const top = (await button.boundingBox()).y;
-  // Without moving the pointer, muted warm pigments arrive and settle into blue.
-  const hasWarmInk = () => {
-    const canvas = document.querySelector('.pigments');
-    const ctx = canvas.getContext('2d');
-    const pixels = ctx.getImageData(0,400,300,300).data;
-    for(let i=0;i<pixels.length;i+=4) {
-      if(pixels[i+3]>65 && pixels[i]>pixels[i+2]+12) return true;
-    }
-    return false;
+  // Check the paint itself to avoid rounding errors on translucent edges.
+  const trackInk = canvas => {
+    const blue = getComputedStyle(canvas).getPropertyValue('--blue').trim().toLowerCase();
+    const ctx = canvas.getContext('2d'), fill = ctx.fill;
+    const check = canvas.inkCheck = {count:0, mismatch:null};
+    ctx.fill = function() {
+      check.count++;
+      if (this.fillStyle !== blue) check.mismatch = this.fillStyle;
+      return fill.call(this);
+    };
   };
-  await fx.waitForFunction(hasWarmInk);
+  const onlyBrandBlue = canvas => {
+    const {count, mismatch} = canvas.inkCheck;
+    return count>0 && mismatch===null;
+  };
+  await ink.evaluate(trackInk);
+  await fx.waitForFunction(()=>performance.now()>1300);
+  assert.ok(await ink.evaluate(onlyBrandBlue),'The opening uses only the theme blue');
   const dust = await ink.evaluate(canvas=>canvas.toDataURL());
   await fx.waitForTimeout(300);
   assert.ok(dust!==await ink.evaluate(canvas=>canvas.toDataURL()),'Pigments assemble automatically');
@@ -165,7 +172,7 @@ try {
   await fx.waitForFunction(()=>document.querySelector('#caption').textContent.trim()==='Colour in natural light.');
   assert.equal((await button.boundingBox()).y,top);
   await fx.waitForFunction(()=>performance.now()>9400);
-  assert.equal(await fx.evaluate(hasWarmInk),false);
+  assert.ok(await ink.evaluate(onlyBrandBlue),'The settled print uses the theme blue');
   const resting = await ink.evaluate(canvas=>canvas.toDataURL());
   await fx.mouse.move(100,500);
   await fx.waitForTimeout(350);
@@ -217,6 +224,7 @@ try {
     });
   });
   const phoneInk = phone.locator('.pigments');
+  await phoneInk.evaluate(trackInk);
   const snapshot = () => phoneInk.evaluate(canvas=>canvas.toDataURL());
   const activeScene = () => phone.locator('.descriptions p').evaluateAll(
     labels=>labels.findIndex(label=>!label.hasAttribute('aria-hidden')));
@@ -233,6 +241,7 @@ try {
   assert.equal(await activeScene(),1);
   const pause = () => phone.locator('#caption').evaluate(el=>el.click());
   await pause();
+  assert.ok(await phoneInk.evaluate(onlyBrandBlue),'The moving dots stay blue');
   const paused = await snapshot();
   await phone.clock.runFor(1200);
   assert.ok(paused===await snapshot(),'Pause freezes the transition');
@@ -241,11 +250,15 @@ try {
   const sun = await snapshot();
   assert.equal(await activeScene(),1);
   assert.ok(sun!==paused && sun!==leaves,'Natural light gets a new print');
-  await phone.clock.runFor(6200);
+  await phone.clock.runFor(2900);
+  assert.ok(await phoneInk.evaluate(onlyBrandBlue),'The mountain transition stays blue');
+  await phone.clock.runFor(3300);
   const mountains = await snapshot();
   assert.equal(await activeScene(),2);
   assert.ok(mountains!==leaves && mountains!==sun,'Still images gets a new print');
-  await phone.clock.runFor(7300);
+  await phone.clock.runFor(4400);
+  assert.ok(await phoneInk.evaluate(onlyBrandBlue),'Returning to leaves keeps the same ink');
+  await phone.clock.runFor(2900);
   assert.equal(await activeScene(),0);
   assert.ok(await snapshot()===leaves,'The cycle returns to the first composition');
   console.log('Checked the three caption-linked prints, touch, pause, resume and replay');
