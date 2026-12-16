@@ -50,9 +50,17 @@ nav a{position:relative;padding-block:12px}
 nav a::after,.text-link::after{content:"";position:absolute;inset:auto 0 6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
 nav a:hover::after,nav a[aria-current]::after,.text-link:hover::after{transform:scaleX(1);transform-origin:left}
 .tools{justify-self:end;gap:clamp(20px,2.2vw,40px)}
-.lang{gap:7px;min-height:44px;font-weight:500;font-size:14px}
-.lang .ic{width:18px;height:18px}
-.lang:hover .ic{transform:rotate(25deg)}
+.lang{position:relative;--clay:#96392f}
+.lang summary{gap:7px;min-height:44px;font-size:13px;font-weight:700;letter-spacing:.06em}
+.lang summary:hover,.lang[open] summary{color:var(--clay)}
+.lang summary svg{transition:transform .2s}
+.lang[open] summary svg{transform:rotate(180deg)}
+.lang-options{position:absolute;right:0;top:calc(100% + 4px);width:174px;padding:6px 0;background:#f9f7f3;border:1px solid #dedad2;box-shadow:0 12px 36px #0001;animation:fade-in .18s ease-out}
+.lang-options a{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;color:#272823;font-size:14px;font-weight:600}
+.lang-options span{font-size:12px;letter-spacing:.08em;color:#5e5b52}
+.lang-options a:hover{background:#f0ebe3;color:var(--clay)}
+.lang-options a[aria-current]{color:var(--clay);background:#f1ede5;font-weight:700}
+.lang-options a[aria-current] span{color:inherit}
 .contact-link{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--text)}
 .contact-link .ic{width:1.05em}
 .contact-link:hover{color:var(--blue);text-decoration:underline;text-underline-offset:5px}

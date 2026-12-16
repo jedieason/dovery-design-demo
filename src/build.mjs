@@ -1,6 +1,6 @@
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {estimate} from './energy.mjs';
-import {en, zh} from './content.mjs';
+import {en, zh, fr, es} from './content.mjs';
 
 const defaults = estimate(12);
 const wordmark = readFileSync('assets/dovery.svg','utf8')
@@ -22,10 +22,17 @@ const heading = ([first, second]) => `${first} <em>${second}</em>`;
 const label = text => `<p class="label">${text}</p>`;
 const url = 'https://jedieason.github.io/inkoo-life-demo/';
 const number = i => String(i + 1).padStart(2, '0');
-function render(t) {
+const locales = [
+  [en,'','EN','English','Select language'],
+  [zh,'zh/','繁中','繁體中文','選擇語言'],
+  [fr,'fr/','FR','Français','Choisir la langue'],
+  [es,'es/','ES','Español','Elegir idioma']
+];
+function render([t,dir,code,name,language]) {
   const chinese = t === zh;
-  const root = chinese ? '../' : './';
-  const other = chinese ? '../index.html' : './zh/index.html';
+  const format = n => n.toLocaleString(t.lang,{minimumFractionDigits:1,maximumFractionDigits:1});
+  const root = dir ? '../' : './';
+  const page = path => root + path + 'index.html';
   const links = ids.map((id, i) => `<a href="#${id}">${t.navigationLinks[i]}</a>`).join('\n      ');
   return `<!doctype html>
 <html lang="${t.lang}">
@@ -43,7 +50,7 @@ function render(t) {
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="${root}assets/icon.svg">
-  <link rel="alternate" hreflang="${chinese?'en':'zh-Hant'}" href="${other}">
+  ${locales.map(([locale,path])=>`<link rel="alternate" hreflang="${locale.lang}" href="${page(path)}">`).join('\n  ')}
   <link rel="preload" href="${root}assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>`}
   <link rel="stylesheet" href="${root}site.css">
@@ -60,7 +67,12 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
         <a class="mobile-contact" href="#contact">${t.contact} ${icon('diagonal')}</a>
       </nav>
       <div class="tools">
-        <a class="lang" href="${other}" aria-label="${t.switchLabel}" hreflang="${chinese?'en':'zh-Hant'}">${icon('globe')}<span>${chinese?'EN':'繁中'}</span></a>
+        <details class="lang">
+          <summary aria-label="${language} · ${name}">${code}<svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg></summary>
+          <div class="lang-options">
+            ${locales.map(([locale,path,short,label])=>`<a href="${page(path)}" lang="${locale.lang}" hreflang="${locale.lang}"${locale===t?' aria-current="page"':''}>${label}<span>${short}</span></a>`).join('\n            ')}
+          </div>
+        </details>
         <a class="contact-link" href="#contact">${t.contact}${icon('diagonal')}</a>
         <button class="menu-toggle" aria-label="${t.menu}" aria-controls="menu" aria-expanded="false"><span></span><span></span></button>
       </div>
@@ -115,9 +127,9 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
           <div class="model reveal">
             <h3>${t.comparison}</h3>
             <div class="result"><strong id="saving">${Math.round(defaults.saving)}%</strong><span>${t.reduction}</span></div>
-            <div class="metric"><span>LCD</span><span><span id="lcd-kwh">${defaults.lcd.toFixed(1)}</span> ${t.annual}</span></div>
+            <div class="metric"><span>LCD</span><span><span id="lcd-kwh">${format(defaults.lcd)}</span> ${t.annual}</span></div>
             <div class="bar"><span id="lcd-bar"></span></div>
-            <div class="metric"><span>ePaper</span><span><span id="paper-kwh">${defaults.paper.toFixed(1)}</span> ${t.annual}</span></div>
+            <div class="metric"><span>ePaper</span><span><span id="paper-kwh">${format(defaults.paper)}</span> ${t.annual}</span></div>
             <div class="bar"><span id="paper-bar"></span></div>
             <div class="range" hidden>
               <label for="changes">${t.refreshes}<output for="changes">12</output></label>
@@ -155,7 +167,7 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
             <h2>${t.projectName}</h2>
           </div>
           <p>${t.projectCopy}</p>
-          <a class="text-link" href="${url}${chinese?'zh/':''}">${t.projectLink} ${icon('diagonal')}</a>
+          <a class="text-link" href="${url}${dir}">${t.projectLink} ${icon('diagonal')}</a>
         </div>
         <div class="gallery stack reveal">
           ${projects.map((name,i)=>`<img ${i?'aria-hidden="true" ':''}src="${root}assets/images/${name}.webp" ${i?'loading="lazy"':'fetchpriority="low"'} alt="${t.scenes[i][1]}">`).join('\n          ')}
@@ -185,9 +197,11 @@ ${chinese?'':`  <link rel="preload" href="${root}assets/fonts/instrument-serif.w
 `;
 }
 
-mkdirSync('zh', {recursive: true});
-writeFileSync('index.html',render(en));
-writeFileSync('zh/index.html',render(zh));
+for (const locale of locales) {
+  const dir = locale[1];
+  if (dir) mkdirSync(dir,{recursive:true});
+  writeFileSync(dir+'index.html',render(locale));
+}
 const model = readFileSync('src/energy.mjs','utf8').replace('export function','function');
 const scripts = ['src/pigments.js','src/interactions.js'].map(file => readFileSync(file,'utf8'));
 writeFileSync('site.js',[model,...scripts].join('\n'));

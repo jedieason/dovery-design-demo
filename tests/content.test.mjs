@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {estimate} from '../src/energy.mjs';
-import {en,zh} from '../src/content.mjs';
+import {en,zh,fr,es} from '../src/content.mjs';
 
 test('comparison includes standby power on both displays', () => {
   const {lcd, paper, saving} = estimate(12);
@@ -17,7 +17,7 @@ test('comparison includes standby power on both displays', () => {
   }
 });
 
-for (const [file, content] of [['index.html',en], ['zh/index.html',zh]]) {
+for (const [file, content] of [['index.html',en], ['zh/index.html',zh],['fr/index.html',fr],['es/index.html',es]]) {
   test(file+' has working anchors, unique ids and local assets', () => {
     const source = readFileSync(file,'utf8');
     assert.ok(source.includes('<html lang="'+content.lang+'">'));

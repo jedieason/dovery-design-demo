@@ -12,11 +12,11 @@ For a local server, run `npm run dev` with Node.js 20+ and Python 3 installed. O
 
 ## Editing
 
-- [src/content.mjs](src/content.mjs) contains English and Traditional Chinese copy.
-- [src/build.mjs](src/build.mjs) renders both pages and assembles the interaction script.
+- [src/content.mjs](src/content.mjs) contains English, Traditional Chinese, French and Spanish copy.
+- [src/build.mjs](src/build.mjs) renders all four pages and assembles the interaction script.
 - [site.css](site.css) controls layout, typography, navigation and motion.
 - The opening features the original [DOVERY wordmark](assets/dovery.svg). CSS draws its six paths in sequence. The captions type and erase automatically. Select the text to pause or resume. Reduced motion keeps the full wordmark and first caption visible.
-- [src/pigments.js](src/pigments.js) draws the opening waves with Canvas 2D. Touch or move a pointer across the page to stir the dots. The canvas stops redrawing when the ink settles and remains still under reduced motion.
+- [src/pigments.js](src/pigments.js) draws the opening waves with Canvas 2D. Hover over or touch the blue dots to stir them into red, blue, green and yellow. Blank areas remain inactive. The canvas stops redrawing when the ink settles and remains still under reduced motion.
 - [src/interactions.js](src/interactions.js) handles navigation, animation timing, image inspection, the energy comparison and gallery.
 - After editing source files, run `npm run build` and commit the updated HTML and `site.js` along with the source.
 
@@ -29,11 +29,11 @@ npm test
 npm run test:browser
 ```
 
-The browser checks use a temporary loopback server, Playwright Core, axe-core and a local Chrome installation. Set `CHROME_PATH` to select a different Chromium executable. They cover both languages, layout widths from 320 to 1920 pixels, keyboard controls, the estimator, zoom, gallery switching, wordmark playback, counter timing, reduced motion and local file preview. Automated accessibility checks cover a subset of WCAG criteria.
+The browser checks use a temporary loopback server, Playwright Core, axe-core and a local Chrome installation. Set `CHROME_PATH` to select a different Chromium executable. They cover all four languages, layout widths from 320 to 1920 pixels, keyboard controls, the estimator, zoom, gallery switching, wordmark playback, counter timing, reduced motion and local file preview. Automated accessibility checks cover a subset of WCAG criteria.
 
 ## Publishing
 
-The static files are `index.html`, `zh/index.html`, `assets/`, `site.css`, and `site.js`. They work under a subdirectory. When a production address is available, set `SITE_ORIGIN` to the full base URL including any subdirectory before building for an absolute social preview URL. No hosting account or mail service is required by the build. Contact uses an email link to `info@dovery.com`.
+The static files are `index.html`, `zh/index.html`, `fr/index.html`, `es/index.html`, `assets/`, `site.css`, and `site.js`. They work under a subdirectory. When a production address is available, set `SITE_ORIGIN` to the full base URL including any subdirectory before building for an absolute social preview URL. No hosting account or mail service is required by the build. Contact uses an email link to `info@dovery.com`.
 
 ## Reference notes
 

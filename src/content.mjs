@@ -84,3 +84,67 @@ export const zh = {
   address: '香港上環文咸西街 44–46 號<br>南北行商業中心 12 樓 02 室',
   footer: ['一起開展', '新計劃。'], copy: '複製電郵地址', copied: '已複製地址', copyError: '請選取電郵地址以複製。', back: '回到頁首'
 };
+
+export const fr = {
+  lang:'fr', title:'Dovery Design — Papier électronique couleur et affichage durable',
+  description:'À Hong Kong, Dovery Design crée des écrans en papier électronique couleur pour réduire la consommation électrique et les réimpressions.',
+  home:'Accueil Dovery Design', skip:'Aller au contenu', menu:'Menu', navigation:'Navigation principale',
+  navigationLinks:['Studio','Environnement','Technologie','Créations'],
+  contact:'Nous contacter', discover:'Découvrir Dovery',
+  hero:[
+    ['Pour un monde','plus léger.','Nos écrans en papier électronique couleur consomment peu et limitent les réimpressions.'],
+    ['La couleur','au naturel.','Comme le papier imprimé, nos écrans reflètent la lumière ambiante.'],
+    ['Image fixe.','Énergie réduite.','Le papier électronique conserve une image sans alimentation. Découvrez les économies possibles sur un an.']
+  ],
+  carousel:'Les principes de Dovery', pause:'Suspendre les légendes', play:'Reprendre les légendes',
+  about:'Le studio', intro:['Et si un écran avait','la discrétion du papier ?'],
+  aboutCopy:['Dovery Design est un studio de Hong Kong. Nous concevons le cadre, développons son logiciel et créons le moteur qui traduit les couleurs des photos en points d’encre.','Notre objectif est de réduire l’électricité nécessaire pour afficher une image et la quantité de papier utilisée pour la remplacer.'],
+  sustainability:'Notre objectif environnemental', paperHeading:['52 affiches.','Un seul écran.'],
+  paperCopy:'Nous voulons éviter les réimpressions hebdomadaires. Un seul écran en papier électronique couleur suffit pour renouveler une vitrine chaque semaine pendant un an.',
+  example:'Et pour 100 boutiques ?', exampleCopy:'À raison de quatre affiches par boutique, il faudrait imprimer 400 affiches par semaine, soit 20 800 en 52 semaines. Les mêmes 400 écrans peuvent présenter toutes ces campagnes.',
+  energy:'Consommation électrique', energyHeading:['Un an sans','rétroéclairage.'],
+  energyCopy:'Un écran LCD reste rétroéclairé tant que l’image est visible. Le papier électronique utilise de l’énergie pour déplacer les pigments au changement d’image. Les composants électroniques peuvent encore consommer en veille.',
+  comparison:'Consommation annuelle estimée',reduction:'d’électricité en moins dans cet exemple',annual:'kWh / an',refreshes:'Changements d’image par jour',
+  calculation:'Méthode de calcul',assumptions:'Deux écrans d’environ 32 pouces sur 365 jours. Le LCD fonctionne à 41 W pendant 12 heures par jour. L’écran ePaper utilise 8,3 W pendant 60 secondes par changement. Tous deux consomment 0,5 W le reste du temps. Cette estimation ne couvre que l’électricité et varie selon le modèle et les réglages.',
+  tech:'Technologie',techTitle:['Le papier électronique','à la loupe.'],zoom:'Agrandir le détail',
+  chapters:[
+    ['Lumière réfléchie','La surface reflète la lumière ambiante, comme une feuille de papier. Sans rétroéclairage, l’image s’adoucit le soir et s’éclaire près d’une fenêtre.','Surface mate du papier électronique dans un cadre en bois'],
+    ['Six couleurs de base','Un champ électrique déplace les particules de quatre encres. Nos dalles E Ink Spectra™ 6 les combinent en six couleurs, dont le rouge et le jaune qui donnent sa teinte ambrée au flacon.','Flacon de parfum ambré affiché sur papier électronique'],
+    ['PercepTone®','Notre technologie PercepTone® transforme une photo en points de pigment. L’œil les associe en dégradés subtils sans perdre les détails des feuilles ou des coups de pinceau.','Tableau de deux personnes au repos près de meules de foin sur un écran encadré de bois']
+  ],
+  work:'Nos créations',projectName:'Inkoo Life',projectCopy:'Inkoo Life est notre collection de cadres sans fil en papier électronique couleur. Le même cadre peut présenter une campagne en boutique ou votre tableau préféré chez vous.',projectLink:'Découvrir Inkoo Life',
+  spaces:'Inkoo Life en situation',scenes:[['Parfum','Campagne de parfum sur papier électronique à côté du flacon sur un comptoir en marbre'],['Mode','Collection de saison présentée dans un cadre en bois parmi les vêtements'],['Maison','Tableau sur papier électronique au-dessus d’une console en bois']],
+  address:en.address,footer:['Travaillons','ensemble.'],copy:'Copier l’adresse e-mail',copied:'Adresse copiée',copyError:'Sélectionnez l’adresse pour la copier.',back:'Haut de page'
+};
+
+export const es = {
+  lang:'es', title:'Dovery Design — Papel electrónico en color y diseño sostenible',
+  description:'Dovery Design es un estudio de Hong Kong que diseña pantallas de papel electrónico en color de bajo consumo para reducir las reimpresiones.',
+  home:'Inicio de Dovery Design',skip:'Ir al contenido',menu:'Menú',navigation:'Navegación principal',
+  navigationLinks:['Estudio','Sostenibilidad','Tecnología','Proyectos'],
+  contact:'Contacto',discover:'Descubre Dovery',
+  hero:[
+    ['Por un mundo','más ligero.','En Dovery Design creamos pantallas de papel electrónico en color que consumen menos energía y reducen las reimpresiones.'],
+    ['El color','a la luz del día.','Nuestras pantallas reflejan la luz del entorno y dan a las imágenes el aspecto del papel impreso.'],
+    ['Imagen fija.','Menos energía.','El papel electrónico conserva la imagen sin electricidad. Descubre cuánto puedes ahorrar en un año.']
+  ],
+  carousel:'Principios de Dovery',pause:'Pausar textos',play:'Reanudar textos',
+  about:'El estudio',intro:['¿Y si una pantalla fuera','tan discreta como el papel?'],
+  aboutCopy:['Dovery Design es un estudio de Hong Kong. Diseñamos el marco, desarrollamos el software que lo actualiza y creamos el motor de color que convierte las fotos en puntos de tinta.','Queremos reducir la electricidad necesaria para mantener una imagen a la vista y el papel que se utiliza para cambiarla.'],
+  sustainability:'Nuestro objetivo ambiental',paperHeading:['52 carteles.','Una pantalla.'],
+  paperCopy:'Queremos evitar las reimpresiones semanales. Con una sola pantalla de papel electrónico en color, una tienda puede renovar su escaparate cada semana del año sin encargar otro cartel.',
+  example:'¿Y si lo hicieran 100 tiendas?',exampleCopy:'Con cuatro carteles por tienda, 100 tiendas necesitarían 400 impresiones nuevas a la semana. En 52 semanas serían 20 800 impresiones. Las mismas 400 pantallas podrían mostrar todas las novedades.',
+  energy:'Consumo eléctrico',energyHeading:['Un año sin','luz de fondo.'],
+  energyCopy:'Una pantalla LCD mantiene la luz de fondo mientras la imagen está visible. El papel electrónico utiliza energía para mover los pigmentos al cambiar de imagen. Los componentes electrónicos pueden seguir consumiendo en reposo.',
+  comparison:'Consumo eléctrico anual estimado',reduction:'menos electricidad en este ejemplo',annual:'kWh / año',refreshes:'Cambios de imagen al día',
+  calculation:'Cómo lo calculamos',assumptions:'Comparamos dos pantallas de unas 32 pulgadas durante 365 días. La LCD funciona a 41 W durante 12 horas al día. La de papel electrónico consume 8,3 W durante 60 segundos por cambio. Ambas consumen 0,5 W el resto del tiempo. Solo estimamos el consumo eléctrico, que varía según el modelo y la configuración.',
+  tech:'Tecnología',techTitle:['El papel electrónico','de cerca.'],zoom:'Ampliar detalle',
+  chapters:[
+    ['Luz reflejada','Como el papel, la superficie refleja la luz del entorno. La imagen se suaviza al anochecer y se ilumina junto a una ventana, sin luz de fondo.','Superficie mate de papel electrónico en un marco de madera'],
+    ['Seis colores básicos','Un campo eléctrico mueve las partículas de cuatro tintas. Nuestros paneles E Ink Spectra™ 6 las combinan para formar seis colores, entre ellos el rojo y el amarillo que dan al frasco su tono ámbar.','Frasco de perfume de color ámbar en una pantalla de papel electrónico'],
+    ['PercepTone®','Desarrollamos PercepTone® para convertir fotos en puntos de pigmento. El ojo los combina en degradados suaves sin perder detalles como las hojas o las pinceladas.','Cuadro de dos personas descansando junto a montones de heno en una pantalla con marco de madera']
+  ],
+  work:'Proyectos',projectName:'Inkoo Life',projectCopy:'Inkoo Life es nuestra colección de marcos inalámbricos de papel electrónico en color. Un mismo marco puede mostrar una campaña de temporada en una tienda o tu cuadro favorito en casa.',projectLink:'Visita Inkoo Life',
+  spaces:'Inkoo Life en distintos espacios',scenes:[['Perfume','Campaña en papel electrónico junto a un frasco de perfume en un mostrador de mármol'],['Moda','Catálogo de temporada en un marco de madera entre prendas y accesorios'],['Hogar','Cuadro en papel electrónico sobre una consola de madera por la tarde']],
+  address:en.address,footer:['Trabajemos','juntos.'],copy:'Copiar el correo electrónico',copied:'Dirección copiada',copyError:'Selecciona la dirección para copiarla.',back:'Volver arriba'
+};

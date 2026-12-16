@@ -10,7 +10,7 @@ const types = {'.js':'text/javascript', '.css':'text/css', '.html':'text/html',
 const server = createServer(async (req, res) => {
   let path = new URL(req.url, 'http://localhost').pathname;
   if (path.endsWith('/')) path += 'index.html';
-  if (!/^\/(zh\/index\.html|index\.html|site\.(css|js)|assets\/[\w./-]+)$/.test(path)) {
+  if (!/^\/((?:zh|fr|es)\/index\.html|index\.html|site\.(css|js)|assets\/[\w./-]+)$/.test(path)) {
     res.writeHead(404).end();
     return;
   }
@@ -42,7 +42,7 @@ async function accessibility(page) {
 try {
   browser = await chromium.launch(process.env.CHROME_PATH ?
     {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
-  for (const locale of ['', 'zh/']) {
+  for (const locale of ['', 'zh/', 'fr/', 'es/']) {
     const page = await browser.newPage({reducedMotion:'reduce'});
     checkPage(page);
     await page.goto(home+locale);
@@ -92,12 +92,12 @@ try {
     assert.ok(page.url().endsWith('#sustainability'));
     await page.locator('.canopy img').evaluate(img=>img.decode());
     await page.click('.goal summary');
-    assert.match(await page.innerText('.goal details p'), /20,800/);
+    assert.match(await page.innerText('.goal details p'), /20[, ]800/);
     await page.click('.goal summary');
     await page.focus('#changes');
     await page.locator('.tide img').evaluate(img=>img.decode());
     await page.keyboard.press('End');
-    assert.equal(await page.textContent('#paper-kwh'),'15.8');
+    assert.equal(await page.textContent('#paper-kwh'),['fr/','es/'].includes(locale)?'15,8':'15.8');
     assert.equal(await page.textContent('#saving'),'91%');
     await page.click('.model summary');
     assert.ok(await page.isVisible('.model details p'));
@@ -115,7 +115,11 @@ try {
     }
     await page.click('.end a');
     await page.waitForFunction(()=>scrollY===0);
-    await page.click('.lang');
+    await page.click('.lang summary');
+    assert.equal(await page.locator('.lang-options a').count(),4);
+    await page.keyboard.press('Escape');
+    await page.click('.lang summary');
+    await page.click(locale ? '.lang a[lang="en"]' : '.lang a[lang="zh-Hant"]');
     assert.equal(await page.locator('html').getAttribute('lang'),locale?'en':'zh-Hant');
     await page.close();
     console.log('Checked both navigation modes, scenes, energy, photos and language switch', locale||'en');
@@ -137,17 +141,26 @@ try {
   assert.equal((await button.boundingBox()).y,top);
   await fx.waitForFunction(()=>document.querySelector('#caption').textContent.trim()==='Colour in natural light.');
   assert.equal((await button.boundingBox()).y,top);
-  // The centre is blank paper between gestures. A pointer brings out
-  // individual dots, then the field returns to its resting state.
-  const inkAtCentre = expected => {
+  const hasWarmInk = expected => {
     const canvas = document.querySelector('.pigments');
-    const pixels = canvas.getContext('2d').getImageData(canvas.width/2-50,canvas.height/2-50,100,100);
-    return pixels.data.some(byte=>byte>0) === expected;
+    const ctx = canvas.getContext('2d');
+    const pixels = ctx.getImageData(0,400,300,300).data;
+    for(let i=0;i<pixels.length;i+=4) {
+      if(pixels[i+3]>90 && pixels[i]>pixels[i+2]) return expected;
+    }
+    return !expected;
   };
-  assert.ok(await fx.evaluate(inkAtCentre,false));
+  assert.ok(await fx.evaluate(hasWarmInk,false));
+  const resting = await ink.evaluate(canvas=>canvas.toDataURL());
   await fx.mouse.move(640,360);
-  await fx.waitForFunction(inkAtCentre,true);
-  await fx.waitForFunction(inkAtCentre,false);
+  await fx.waitForTimeout(100);
+  assert.ok(resting===await ink.evaluate(canvas=>canvas.toDataURL()));
+  await fx.mouse.move(100,500);
+  await fx.waitForFunction(hasWarmInk,true);
+  await fx.waitForTimeout(900);
+  assert.ok(await fx.evaluate(hasWarmInk,true));
+  await fx.mouse.move(640,360);
+  await fx.waitForFunction(hasWarmInk,false);
   await fx.click('#caption');
   assert.equal(await fx.getAttribute('#caption','aria-label'),'Resume captions');
   await fx.click('#caption');

@@ -45,9 +45,23 @@
     }
   });
   matchMedia('(min-width: 961px)').addEventListener('change', () => openMenu(false));
-  $('.lang').addEventListener('click', e => {
-    const current = menu.querySelector('[aria-current]');
-    e.currentTarget.hash = current ? current.hash : '';
+  const languages = $('.lang');
+  languages.addEventListener('toggle', () => {
+    if (languages.open) openMenu(false);
+  });
+  function dismissLanguages(e) {
+    if (!languages.contains(e.target)) languages.open = false;
+  }
+  document.addEventListener('click',dismissLanguages);
+  document.addEventListener('focusin',dismissLanguages);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && languages.open) {
+      languages.open = false;
+      $('.lang summary').focus({preventScroll:true});
+    }
+  });
+  for (const item of $$('.lang a')) item.addEventListener('click', () => {
+    item.hash = menu.querySelector('[aria-current]')?.hash || '';
   });
 
   const animateInk = pigmentField($('.pigments'), motionPreference);
@@ -55,7 +69,7 @@
   const caption = $('#caption');
   const first = $('#caption span'), last = $('#caption em');
   const descriptions = $$('.descriptions p');
-  const gap = document.documentElement.lang === 'en' ? ' ' : '';
+  const gap = document.documentElement.lang === 'zh-Hant' ? '' : ' ';
   let index = 0, timer, visible = false, paused = false;
   let erasing = false, count = 0;
   const hold = 4800;
@@ -209,11 +223,12 @@
   let frame;
   let started = false;
 
+  const format = new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:1,maximumFractionDigits:1}).format;
   function paint(values) {
     displayed = values;
     savingNumber.textContent = Math.round(values.saving)+'%';
-    lcdNumber.textContent = values.lcd.toFixed(1);
-    paperNumber.textContent = values.paper.toFixed(1);
+    lcdNumber.textContent = format(values.lcd);
+    paperNumber.textContent = format(values.paper);
     lcdBar.style.transform = 'scaleX(' + values.lcd/full + ')';
     paperBar.style.transform = 'scaleX(' + values.paper/full + ')';
   }

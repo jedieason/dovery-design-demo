@@ -14,8 +14,8 @@ function pigmentField(canvas, motion) {
   const hero = canvas.parentElement;
   const clamp = x => Math.max(0, Math.min(1, x));
   const {sin, cos, PI} = Math;
-  // Brand blues dominate at rest. A gesture reveals the other colours.
-  const ink = ['#1e467d','#2c67a6','#138980','#e9a10b','#cf4d38','#172b4b'];
+  const blue = '#235691';
+  const ink = ['#df3032','#2060df','#159447','#f4bc00'];
   const start = performance.now();
   let width, height, radius, dots, frame, last;
   let playing = false;
@@ -25,6 +25,7 @@ function pigmentField(canvas, motion) {
   // Sweep a grid between two contours. Where the rows fold together,
   // individual flecks of ink read as a darker stroke at a distance.
   function compose() {
+    pointer = null;
     width = hero.clientWidth;
     height = hero.clientHeight;
     const scale = Math.min(devicePixelRatio, 2, 3000/width);
@@ -57,14 +58,13 @@ function pigmentField(canvas, motion) {
           const y = contour(x,v,curve);
           const grain = random();
           const noise = (1-curve)**3 * (grain>.85 ? 44 : 7) + .65;
-          const colour = random();
-          const index = colour < .86 ? (x+v*.25 < .8 ? 0 : 1) : colour<.93 ? 2 : colour<.96 ? 3 : colour<.98 ? 4 : 5;
           const edge = Math.abs(2*x-1);
           const light = upper ? (.14+.86*edge)*clamp(clearance/140+edge)*clamp((y-top+14)/40) : 1;
           const alpha = light*strength*(.23+.77*curve)*(.52+.48*grain);
+          if (!alpha) continue;
           dots.push({
             x:x*width+(random()-.5)*noise, y:y+(random()-.5)*noise,
-            size:spacing*(.115+.115*grain), alpha, colour:index,
+            size:spacing*(.115+.115*grain), alpha,
             pigment:Math.floor(random()*ink.length), phase:random()*PI*2,
             dx:0, dy:0, power:0
           });
@@ -87,13 +87,6 @@ function pigmentField(canvas, motion) {
       const spread = Math.max(50,clearance-24) + (narrow ? 0 : unit*(width<961 ? .055 : .17)*(1-x)**8);
       return top+spread*((1-v)*a+v*b+.26*c*sin(x*9));
     },true);
-    // A dormant lattice lets a gesture carry colour across the open paper.
-    for (let x=0;x<width;x+=spacing*1.5) {
-      for (let y=0;y<height;y+=spacing*1.5) {
-        dots.push({x,y,size:spacing*.19,alpha:0,pigment:Math.floor(random()*ink.length),
-          dx:0,dy:0,power:0});
-      }
-    }
     paint(performance.now());
   }
 
@@ -104,7 +97,7 @@ function pigmentField(canvas, motion) {
     last = now;
     const active = playing && visible && !motion.matches && !document.hidden;
     const drift = active ? clamp(1-(now-start)/3700)**2 : 0;
-    const stirring = active && pointer && now-pointer.time<140;
+    const stirring = active && pointer;
     const ease = active ? 1-Math.exp(-dt/(stirring ? 90 : 320)) : 1;
     let moving = false;
     ctx.clearRect(0,0,width,height);
@@ -124,17 +117,19 @@ function pigmentField(canvas, motion) {
         dot.dx += (dx-dot.dx)*ease;
         dot.dy += (dy-dot.dy)*ease;
         dot.power += (power-dot.power)*ease;
-        if (!power && dot.power<.002) dot.power=dot.dx=dot.dy=0;
-        else moving=true;
+        if (Math.abs(power-dot.power)<.002 && Math.abs(dx-dot.dx)+Math.abs(dy-dot.dy)<.1) {
+          dot.dx=dx;
+          dot.dy=dy;
+          dot.power=power;
+        } else moving=true;
       }
-      if(!dot.alpha && !dot.power) continue;
       let x=dot.x+dot.dx, y=dot.y+dot.dy;
-      if(drift && dot.alpha) {
+      if(drift) {
         x += drift*(22*cos(dot.phase)-26);
         y += drift*(28*sin(dot.phase)+45*cos(x/width*8+drift*4));
       }
-      ctx.fillStyle = ink[dot.power>.07 || !dot.alpha ? dot.pigment : dot.colour];
-      ctx.globalAlpha = Math.min(.94,dot.alpha+dot.power*(dot.alpha ? .78 : .42));
+      ctx.fillStyle = dot.power > .055 ? ink[dot.pigment] : blue;
+      ctx.globalAlpha = Math.min(.94,dot.alpha+dot.power*.78);
       ctx.beginPath();
       ctx.arc(x,y,dot.size*(1+.95*dot.power),0,2*PI);
       ctx.fill();
@@ -142,11 +137,28 @@ function pigmentField(canvas, motion) {
     if(active && (moving || drift)) frame=requestAnimationFrame(paint);
   }
   function stir(e) {
-    if(!playing || motion.matches || !visible) return;
+    if(!playing || motion.matches || !visible || !dots) return;
     const bounds = canvas.getBoundingClientRect();
-    pointer = {x:e.clientX-bounds.left,y:e.clientY-bounds.top,time:performance.now()};
+    const x = e.clientX-bounds.left, y = e.clientY-bounds.top;
+    // Start a swirl only on the printed contours, even near their edges.
+    const hit = e.pointerType === 'touch' ? 12 : 6;
+    if (!dots.some(d => Math.abs(d.x-x)<hit && Math.abs(d.y-y)<hit)) {
+      return release();
+    }
+    pointer = {x,y};
     if (!frame) frame = requestAnimationFrame(paint);
   }
+  function release() {
+    if (!pointer) return;
+    pointer = null;
+    if (!frame && visible) frame = requestAnimationFrame(paint);
+  }
+  hero.addEventListener('pointerleave',release);
+  hero.addEventListener('pointercancel',release);
+  hero.addEventListener('pointerup',e => {
+    if (e.pointerType !== 'mouse') release();
+  });
+  window.addEventListener('scroll',release,{passive:true});
   hero.addEventListener('pointermove',stir,{passive:true});
   hero.addEventListener('pointerdown',stir,{passive:true});
   new ResizeObserver(compose).observe(hero);
@@ -208,9 +220,23 @@ function pigmentField(canvas, motion) {
     }
   });
   matchMedia('(min-width: 961px)').addEventListener('change', () => openMenu(false));
-  $('.lang').addEventListener('click', e => {
-    const current = menu.querySelector('[aria-current]');
-    e.currentTarget.hash = current ? current.hash : '';
+  const languages = $('.lang');
+  languages.addEventListener('toggle', () => {
+    if (languages.open) openMenu(false);
+  });
+  function dismissLanguages(e) {
+    if (!languages.contains(e.target)) languages.open = false;
+  }
+  document.addEventListener('click',dismissLanguages);
+  document.addEventListener('focusin',dismissLanguages);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && languages.open) {
+      languages.open = false;
+      $('.lang summary').focus({preventScroll:true});
+    }
+  });
+  for (const item of $$('.lang a')) item.addEventListener('click', () => {
+    item.hash = menu.querySelector('[aria-current]')?.hash || '';
   });
 
   const animateInk = pigmentField($('.pigments'), motionPreference);
@@ -218,7 +244,7 @@ function pigmentField(canvas, motion) {
   const caption = $('#caption');
   const first = $('#caption span'), last = $('#caption em');
   const descriptions = $$('.descriptions p');
-  const gap = document.documentElement.lang === 'en' ? ' ' : '';
+  const gap = document.documentElement.lang === 'zh-Hant' ? '' : ' ';
   let index = 0, timer, visible = false, paused = false;
   let erasing = false, count = 0;
   const hold = 4800;
@@ -372,11 +398,12 @@ function pigmentField(canvas, motion) {
   let frame;
   let started = false;
 
+  const format = new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:1,maximumFractionDigits:1}).format;
   function paint(values) {
     displayed = values;
     savingNumber.textContent = Math.round(values.saving)+'%';
-    lcdNumber.textContent = values.lcd.toFixed(1);
-    paperNumber.textContent = values.paper.toFixed(1);
+    lcdNumber.textContent = format(values.lcd);
+    paperNumber.textContent = format(values.paper);
     lcdBar.style.transform = 'scaleX(' + values.lcd/full + ')';
     paperBar.style.transform = 'scaleX(' + values.paper/full + ')';
   }
