@@ -16,7 +16,7 @@ For a local server, run `npm run dev` with Node.js 20+ and Python 3 installed. O
 - [src/build.mjs](src/build.mjs) renders all four pages and assembles the interaction script.
 - [site.css](site.css) controls layout, typography, navigation and motion.
 - The opening features the original [DOVERY wordmark](assets/dovery.svg). CSS draws its six paths in sequence. The captions type and erase automatically. Select the text to pause or resume. Reduced motion keeps the full wordmark and first caption visible.
-- [src/pigments.js](src/pigments.js) draws the opening waves with Canvas 2D. Hover over or touch the blue dots to stir them into red, blue, green and yellow. Blank areas remain inactive. The canvas stops redrawing when the ink settles and remains still under reduced motion.
+- [src/pigments.js](src/pigments.js) renders the mountain landscape on a fixed Canvas 2D grid. A 4 × 4 [Bayer matrix](https://www.cs.princeton.edu/courses/archive/spr05/cos426/lectures/02-sample.pdf) distributes blue ink across the ridges. Hovering or touching the image switches existing dots to red, blue, green and yellow in staggered passes. The animation illustrates ordered dithering. Blank areas remain inactive. The canvas stops redrawing when the ink settles and remains still under reduced motion.
 - [src/interactions.js](src/interactions.js) handles navigation, animation timing, image inspection, the energy comparison and gallery.
 - After editing source files, run `npm run build` and commit the updated HTML and `site.js` along with the source.
 

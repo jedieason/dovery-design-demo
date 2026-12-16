@@ -77,6 +77,11 @@ try {
     await accessibility(page);
     assert.ok(await page.isDisabled('#caption'));
     const field = page.locator('.pigments');
+    // ResizeObserver must have repainted at the new device dimensions.
+    await page.waitForFunction(() => {
+      const field = document.querySelector('.pigments');
+      return field.width===field.clientWidth && field.height===field.clientHeight;
+    });
     const still = await field.evaluate(canvas=>canvas.toDataURL());
     await page.mouse.move(40,720);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -117,7 +122,11 @@ try {
     await page.waitForFunction(()=>scrollY===0);
     await page.click('.lang summary');
     assert.equal(await page.locator('.lang-options a').count(),4);
+    const activeLanguage = page.locator('.lang-options [aria-current]');
+    assert.equal(await activeLanguage.getAttribute('lang'),await page.getAttribute('html','lang'));
+    assert.ok(await activeLanguage.evaluate(el=>getComputedStyle(el).color===getComputedStyle(document.querySelector('.header')).color));
     await page.keyboard.press('Escape');
+    assert.ok(await page.locator('.lang summary').evaluate(el=>el===document.activeElement));
     await page.click('.lang summary');
     await page.click(locale ? '.lang a[lang="en"]' : '.lang a[lang="zh-Hant"]');
     assert.equal(await page.locator('html').getAttribute('lang'),locale?'en':'zh-Hant');
@@ -129,6 +138,23 @@ try {
   await fx.goto(home);
   const ink = fx.locator('canvas.pigments[aria-hidden=true]');
   await ink.waitFor();
+  // Capture the actual centres and radii before browser antialiasing.
+  await ink.evaluate(canvas => {
+    const ctx = canvas.getContext('2d');
+    const {arc,clearRect} = ctx;
+    const frame = {geometry:[], palette:new Set()};
+    canvas.frame = frame;
+    ctx.clearRect = function(...args) {
+      frame.geometry.length = 0;
+      frame.palette.clear();
+      clearRect.apply(this,args);
+    };
+    ctx.arc = function(x,y,r,start,end) {
+      frame.geometry.push(x,y,r);
+      frame.palette.add(this.fillStyle);
+      arc.call(this,x,y,r,start,end);
+    };
+  });
   const hero = fx.locator('.hero-mark');
   assert.equal(await fx.locator("footer .wordmark").count(), 0);
   assert.equal(await hero.locator('path').count(),6);
@@ -151,6 +177,12 @@ try {
     return !expected;
   };
   assert.ok(await fx.evaluate(hasWarmInk,false));
+  const baseInk = await ink.evaluate(canvas => {
+    canvas.baseline = canvas.frame.geometry.slice();
+    return {count:canvas.baseline.length, colours:[...canvas.frame.palette]};
+  });
+  assert.ok(baseInk.count>0);
+  assert.deepEqual(baseInk.colours,['#264c7f']);
   const resting = await ink.evaluate(canvas=>canvas.toDataURL());
   await fx.mouse.move(640,360);
   await fx.waitForTimeout(100);
@@ -159,8 +191,15 @@ try {
   await fx.waitForFunction(hasWarmInk,true);
   await fx.waitForTimeout(900);
   assert.ok(await fx.evaluate(hasWarmInk,true));
+  const fixedDots = canvas => canvas.frame.geometry.length === canvas.baseline.length &&
+    canvas.frame.geometry.every((v,i)=>v===canvas.baseline[i]);
+  assert.ok(await ink.evaluate(fixedDots),'Hover preserves all centres and radii');
+  assert.deepEqual(await ink.evaluate(c=>[...c.frame.palette].sort()),
+    ['#108755','#235db1','#264c7f','#c93236','#ecb20b']);
   await fx.mouse.move(640,360);
   await fx.waitForFunction(hasWarmInk,false);
+  await fx.waitForFunction(()=>document.querySelector('.pigments').frame.palette.size===1);
+  assert.ok(await ink.evaluate(fixedDots),'Leaving the field preserves all centres and radii');
   await fx.click('#caption');
   assert.equal(await fx.getAttribute('#caption','aria-label'),'Resume captions');
   await fx.click('#caption');
@@ -189,6 +228,23 @@ try {
   assert.equal(await fx.textContent('#saving'),'91%');
   console.log('Checked pigment gestures, SVG drawing, caption typing, deletion, pause, resume, animated estimates and interruption in local preview');
   await fx.close();
+  const phone = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  checkPage(phone);
+  await phone.goto(home);
+  await phone.waitForFunction(()=>performance.now()>3000);
+  const phoneInk = await phone.evaluateHandle(()=>document.querySelector('.pigments'));
+  const warmDots = canvas => {
+    const pixels = canvas.getContext('2d').getImageData(0,680,150,164).data;
+    for (let i=0;i<pixels.length;i+=4) {
+      if (pixels[i+3]>40 && pixels[i]>pixels[i+2]) return true;
+    }
+    return false;
+  };
+  await phone.touchscreen.tap(55,756);
+  await phone.waitForFunction(warmDots,phoneInk,{timeout:1000});
+  await phone.waitForTimeout(1100);
+  assert.equal(await phone.evaluate(warmDots,phoneInk),false);
+  await phone.close();
   const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   checkPage(basic);
   await basic.goto(home);

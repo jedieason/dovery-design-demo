@@ -7,169 +7,184 @@ function estimate(changes) {
   return {lcd, paper, saving: 100 * (1 - paper / lcd)};
 }
 
-// Like ink on a panel, the field only needs to redraw while it changes.
+// Fixed cells, like a printed halftone. A 4 × 4 Bayer matrix determines
+// which cells take ink at each shade, from solid ridges to fine mist.
 function pigmentField(canvas, motion) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
   const hero = canvas.parentElement;
-  const clamp = x => Math.max(0, Math.min(1, x));
-  const {sin, cos, PI} = Math;
-  const blue = '#235691';
-  const ink = ['#df3032','#2060df','#159447','#f4bc00'];
+  const button = hero.querySelector('.primary');
+  const blue = '#264c7f';
+  const colours = ['#c93236','#235db1','#108755','#ecb20b'];
+  const bayer = [
+     0,  8,  2, 10,
+    12,  4, 14,  6,
+     3, 11,  1,  9,
+    15,  7, 13,  5
+  ];
+  const clamp = n => Math.max(0,Math.min(1,n));
+  const smooth = x => x*x*(3-2*x);
+  const hill = x => Math.exp(-x*x);
   const start = performance.now();
-  let width, height, radius, dots, frame, last;
-  let playing = false;
-  let visible = false;
-  let pointer;
+  let width, height, pitch, radius, cols, cells, dots;
+  let visible = false, playing = false, frame = 0, last = start, pointer, tapTimer;
 
-  // Sweep a grid between two contours. Where the rows fold together,
-  // individual flecks of ink read as a darker stroke at a distance.
+  // Sample the same four ridgelines at any viewport size.
+  function sample(i) {
+    const n = Math.sin(i*123.451)*7543;
+    return n-Math.floor(n)-.5;
+  }
+  function noise(x) {
+    const i = Math.floor(x);
+    return sample(i)+(sample(i+1)-sample(i))*smooth(x-i);
+  }
+  function ridges(x) {
+    return [
+      .074+.305*hill((x-.045)*5.3)+.36*hill((x-.93)*5.65)+.06*hill((x-.22)*17),
+      .042+.31*hill((x+.05)*6.2)+.245*hill((x-.857)*7.4)+.061*hill((x-.72)*10),
+      -.018+.28*hill((x-.088)*5.2)+.325*hill((x-1.02)*6.2),
+      -.052+.225*hill((x+.03)*5.5)+.197*hill((x-.84)*5.7)
+    ].map((base,k)=>{
+      const u = x+43*k;
+      return base + .066*noise(13*u)+.034*noise(37*u)+.016*noise(87*u)
+        +.009*noise(218*u)+.005*noise(453*u);
+    });
+  }
+
   function compose() {
     pointer = null;
     width = hero.clientWidth;
     height = hero.clientHeight;
-    const scale = Math.min(devicePixelRatio, 2, 3000/width);
+    const scale = Math.min(devicePixelRatio,2,3200/width);
     canvas.width = Math.round(width*scale);
     canvas.height = Math.round(height*scale);
     ctx.setTransform(scale,0,0,scale,0,0);
-    const narrow = width <= 740;
-    radius = Math.min(215, Math.max(115,width*.15));
-    const spacing = Math.max(4.6,Math.min(7,width/240), width/340);
-    const mark = hero.querySelector('.hero-mark');
-    const button = hero.querySelector('.primary');
-    const top = parseFloat(getComputedStyle(hero.querySelector('.opening')).paddingTop)-25;
-    const clearance = mark.offsetTop-top;
+    const mobile = width <= 740;
     const depth = height-button.offsetTop-button.offsetHeight;
-    const unit = Math.min(height, width*1.2, depth*(narrow ? 1.95 : 6));
-    const dip = clamp((.23*unit-depth+32)/unit);
-    const step = spacing/width;
+    const unit = Math.min(height, width*1.05, depth*(mobile ? 1.86 : 6.1));
+    pitch = Math.max(3,Math.round(width/355));
+    radius = Math.min(190, Math.max(84,width*.128));
+    cols = Math.ceil(width/pitch);
+    cells = [];
     dots = [];
-    let seed = 1587;
-    function random() {
-      seed = (seed * 16807) % 2147483647;
-      return seed/2147483647;
-    }
-    function band(rows, strength, contour, upper=false) {
-      for (let row=0; row<rows; row++) {
-        const v = row/(rows-1);
-        const curve = sin(PI*v);
-        for(let u=-.04;u<1.04;u+=step) {
-          const x = u + .025 * sin(u*5+v*2.6);
-          const y = contour(x,v,curve);
-          const grain = random();
-          const noise = (1-curve)**3 * (grain>.85 ? 44 : 7) + .65;
-          const edge = Math.abs(2*x-1);
-          const light = upper ? (.14+.86*edge)*clamp(clearance/140+edge)*clamp((y-top+14)/40) : 1;
-          const alpha = light*strength*(.23+.77*curve)*(.52+.48*grain);
-          if (!alpha) continue;
-          dots.push({
-            x:x*width+(random()-.5)*noise, y:y+(random()-.5)*noise,
-            size:spacing*(.115+.115*grain), alpha,
-            pigment:Math.floor(random()*ink.length), phase:random()*PI*2,
-            dx:0, dy:0, power:0
-          });
-        }
+    for(let i=0; i<cols; i++) {
+      const x = (i+.5)*pitch;
+      const u = x/width;
+      const levels = ridges(u);
+      const top = Math.max(...levels)*unit;
+      for(let j=0; j*pitch<top; j++) {
+        const altitude = (j+.5)*pitch/unit;
+        // The nearest visible ridge wins. Its base fades into the valley.
+        let k = levels.length-1;
+        while(k>=0 && levels[k]<altitude) k--;
+        if(k<0) continue;
+        const below = levels[k]-altitude;
+        const tint = (.395+k*.17)*(.10+.90*Math.exp(-below*(k===3?9:14)));
+        const rank = (bayer[(j%4)*4+i%4]+.5)/16;
+        const value = clamp((tint-.36*rank)/.64);
+        if(!value) continue;
+
+        // Interleave warm summits and cool shadows. The offset matrix places
+        // neighbouring pigments in different cells even on the same contour.
+        const mix = bayer[((i+1)%4)*4+(j+2)%4];
+        const warmth = clamp(.93-below*10+.15*Math.sin(31*u+k));
+        const colour = mix < warmth*16 ? (mix%3 ? 3 : 0) : (mix%3 ? 2 : 1);
+        const dot = {
+          x, y:height-(j+.5)*pitch, size:pitch*(.17+.225*value),
+          opacity:.17+.63*value, colour:colours[colour], rank,
+          delay:100+u*920+rank*410+k*260, level:0
+        };
+        cells[j*cols+i] = dot;
+        dots.push(dot);
       }
     }
-    band(narrow?26:51,.65,(x,v,c) => {
-      const a = .235+.166*cos(6.95*x-.30)+.045*sin(14*x);
-      const b = .13-.12*cos(6*x-1.9)+.085*sin(10*x);
-      return height - unit*((1-v)*a+v*b+c*.07*sin(9*x+v*3)-dip*sin(PI*x)**2*.79);
-    });
-    band(narrow?19:32,.44,(x,v,c) => {
-      const a = .11+.09*cos(8*x-2.3);
-      const b = .085+.135*cos(6*x+.95);
-      return height - unit*((1-v)*a+v*b+c*.09*cos(6*x+1.2)-dip*.23*sin(PI*x)**2);
-    });
-    if (clearance > 55) band(narrow?20:31,.38,(x,v,c) => {
-      const a = .46+.34*cos(x*7.4-.75);
-      const b = .44+.32*cos(x*9+1.1);
-      const spread = Math.max(50,clearance-24) + (narrow ? 0 : unit*(width<961 ? .055 : .17)*(1-x)**8);
-      return top+spread*((1-v)*a+v*b+.26*c*sin(x*9));
-    },true);
-    paint(performance.now());
+    if (visible) draw(performance.now());
   }
 
-  function paint(now) {
+  function draw(now) {
     cancelAnimationFrame(frame);
     frame = 0;
-    const dt = Math.max(1,Math.min(50, now-last || 16));
-    last = now;
     const active = playing && visible && !motion.matches && !document.hidden;
-    const drift = active ? clamp(1-(now-start)/3700)**2 : 0;
-    const stirring = active && pointer;
-    const ease = active ? 1-Math.exp(-dt/(stirring ? 90 : 320)) : 1;
-    let moving = false;
+    const elapsed = active ? now-start : Infinity;
+    const step = Math.max(1,Math.min(50,now-last));
+    last = now;
+    let changing = false;
     ctx.clearRect(0,0,width,height);
-    for(const dot of dots) {
-      let dx=0, dy=0, power=0;
-      if(stirring) {
-        const x=dot.x-pointer.x, y=dot.y-pointer.y;
-        const distance = (x*x+y*y)/(radius*radius);
-        if(distance<1) {
-          power = (1-distance)**3;
-          const angle = power*2.75;
-          dx = x*(cos(angle)-1)-y*sin(angle);
-          dy = y*(cos(angle)-1)+x*sin(angle);
-        }
+    for (const dot of dots) {
+      // The first refresh builds the print from back to front. Subsequent
+      // local refreshes only switch inks in occupied cells, never positions.
+      const progress = clamp((elapsed-dot.delay)/540);
+      if (progress<1) changing=true;
+      if (!progress) continue;
+      let target = 0;
+      if (active && pointer) {
+        const dx = dot.x-pointer.x, dy = dot.y-pointer.y;
+        const distance = (dx*dx+dy*dy)/(radius*radius);
+        target = clamp(1-distance);
       }
-      if(power || dot.power) {
-        dot.dx += (dx-dot.dx)*ease;
-        dot.dy += (dy-dot.dy)*ease;
-        dot.power += (power-dot.power)*ease;
-        if (Math.abs(power-dot.power)<.002 && Math.abs(dx-dot.dx)+Math.abs(dy-dot.dy)<.1) {
-          dot.dx=dx;
-          dot.dy=dy;
-          dot.power=power;
-        } else moving=true;
+      if (!active) dot.level=0;
+      if (target !== dot.level) {
+        const delta = target-dot.level;
+        const amount = step/(delta>0 ? 230 : 460);
+        dot.level = Math.abs(delta)<=amount ? target : dot.level+Math.sign(delta)*amount;
+        if (dot.level !== target) changing=true;
       }
-      let x=dot.x+dot.dx, y=dot.y+dot.dy;
-      if(drift) {
-        x += drift*(22*cos(dot.phase)-26);
-        y += drift*(28*sin(dot.phase)+45*cos(x/width*8+drift*4));
-      }
-      ctx.fillStyle = dot.power > .055 ? ink[dot.pigment] : blue;
-      ctx.globalAlpha = Math.min(.94,dot.alpha+dot.power*.78);
+      const coverage = clamp((dot.level-dot.rank*.62)*2.7);
+      ctx.fillStyle = coverage>0 ? dot.colour : blue;
+      ctx.globalAlpha = smooth(progress)*(dot.opacity+(.68-.7*dot.opacity)*coverage);
       ctx.beginPath();
-      ctx.arc(x,y,dot.size*(1+.95*dot.power),0,2*PI);
+      ctx.arc(dot.x,dot.y,dot.size,0,2*Math.PI);
       ctx.fill();
     }
-    if(active && (moving || drift)) frame=requestAnimationFrame(paint);
+    if(active && changing) frame=requestAnimationFrame(draw);
   }
-  function stir(e) {
-    if(!playing || motion.matches || !visible || !dots) return;
+
+  function refresh(e) {
+    if (!playing || motion.matches || !visible || !cells) return;
     const bounds = canvas.getBoundingClientRect();
     const x = e.clientX-bounds.left, y = e.clientY-bounds.top;
-    // Start a swirl only on the printed contours, even near their edges.
-    const hit = e.pointerType === 'touch' ? 12 : 6;
-    if (!dots.some(d => Math.abs(d.x-x)<hit && Math.abs(d.y-y)<hit)) {
-      return release();
+    const col = Math.floor(x/pitch), row = Math.floor((height-y)/pitch);
+    const reach = e.pointerType==='touch' ? 2 : 1;
+    for (let j=row-reach;j<=row+reach;j++) {
+      for (let i=Math.max(0,col-reach);i<=Math.min(cols-1,col+reach);i++) {
+        if (!cells[j*cols+i]) continue;
+        clearTimeout(tapTimer);
+        pointer = {x,y};
+        if (!frame) frame=requestAnimationFrame(draw);
+        return;
+      }
     }
-    pointer = {x,y};
-    if (!frame) frame = requestAnimationFrame(paint);
+    release();
   }
   function release() {
+    clearTimeout(tapTimer);
     if (!pointer) return;
     pointer = null;
-    if (!frame && visible) frame = requestAnimationFrame(paint);
+    if (!frame && visible) frame=requestAnimationFrame(draw);
   }
-  hero.addEventListener('pointerleave',release);
+  // Touch produces pointerleave immediately after pointerup. Let a short
+  // tap finish its print pass, while scrolling still cancels it immediately.
+  hero.addEventListener('pointerleave',e => {
+    if (e.pointerType !== 'touch') release();
+  });
   hero.addEventListener('pointercancel',release);
   hero.addEventListener('pointerup',e => {
-    if (e.pointerType !== 'mouse') release();
+    if (e.pointerType === 'touch' && pointer) tapTimer = setTimeout(release,480);
+    else if (e.pointerType === 'pen') release();
   });
   window.addEventListener('scroll',release,{passive:true});
-  hero.addEventListener('pointermove',stir,{passive:true});
-  hero.addEventListener('pointerdown',stir,{passive:true});
+  hero.addEventListener('pointermove',refresh,{passive:true});
+  hero.addEventListener('pointerdown',refresh,{passive:true});
   new ResizeObserver(compose).observe(hero);
   new IntersectionObserver(([entry])=>{
     visible = entry.isIntersecting;
-    if (!visible) cancelAnimationFrame(frame);
-    else if (dots) paint(performance.now());
+    if (visible && dots) draw(performance.now());
+    else cancelAnimationFrame(frame);
   }).observe(hero);
   return running => {
     playing = running;
-    if(dots && visible) paint(performance.now());
+    if (!running || motion.matches || document.hidden) pointer=null;
+    if (dots && visible) draw(performance.now());
   };
 }
 
