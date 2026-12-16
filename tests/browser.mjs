@@ -138,23 +138,6 @@ try {
   await fx.goto(home);
   const ink = fx.locator('canvas.pigments[aria-hidden=true]');
   await ink.waitFor();
-  // Capture the actual centres and radii before browser antialiasing.
-  await ink.evaluate(canvas => {
-    const ctx = canvas.getContext('2d');
-    const {arc,clearRect} = ctx;
-    const frame = {geometry:[], palette:new Set()};
-    canvas.frame = frame;
-    ctx.clearRect = function(...args) {
-      frame.geometry.length = 0;
-      frame.palette.clear();
-      clearRect.apply(this,args);
-    };
-    ctx.arc = function(x,y,r,start,end) {
-      frame.geometry.push(x,y,r);
-      frame.palette.add(this.fillStyle);
-      arc.call(this,x,y,r,start,end);
-    };
-  });
   const hero = fx.locator('.hero-mark');
   assert.equal(await fx.locator("footer .wordmark").count(), 0);
   assert.equal(await hero.locator('path').count(),6);
@@ -162,48 +145,35 @@ try {
   const button = fx.locator('.primary');
   await fx.evaluate(()=>document.fonts.ready);
   const top = (await button.boundingBox()).y;
+  // Without moving the pointer, muted warm pigments arrive and settle into blue.
+  const hasWarmInk = () => {
+    const canvas = document.querySelector('.pigments');
+    const ctx = canvas.getContext('2d');
+    const pixels = ctx.getImageData(0,400,300,300).data;
+    for(let i=0;i<pixels.length;i+=4) {
+      if(pixels[i+3]>65 && pixels[i]>pixels[i+2]+12) return true;
+    }
+    return false;
+  };
+  await fx.waitForFunction(hasWarmInk);
+  const dust = await ink.evaluate(canvas=>canvas.toDataURL());
+  await fx.waitForTimeout(300);
+  assert.ok(dust!==await ink.evaluate(canvas=>canvas.toDataURL()),'Pigments assemble automatically');
   await fx.waitForSelector('#caption.typing',{timeout:8000});
   await fx.waitForFunction(()=>document.querySelector('#caption').textContent.trim()==='');
   assert.equal((await button.boundingBox()).y,top);
   await fx.waitForFunction(()=>document.querySelector('#caption').textContent.trim()==='Colour in natural light.');
   assert.equal((await button.boundingBox()).y,top);
-  const hasWarmInk = expected => {
-    const canvas = document.querySelector('.pigments');
-    const ctx = canvas.getContext('2d');
-    const pixels = ctx.getImageData(0,400,300,300).data;
-    for(let i=0;i<pixels.length;i+=4) {
-      if(pixels[i+3]>90 && pixels[i]>pixels[i+2]) return expected;
-    }
-    return !expected;
-  };
-  assert.ok(await fx.evaluate(hasWarmInk,false));
-  const baseInk = await ink.evaluate(canvas => {
-    canvas.baseline = canvas.frame.geometry.slice();
-    return {count:canvas.baseline.length, colours:[...canvas.frame.palette]};
-  });
-  assert.ok(baseInk.count>0);
-  assert.deepEqual(baseInk.colours,['#264c7f']);
+  await fx.waitForFunction(()=>performance.now()>8400);
+  assert.equal(await fx.evaluate(hasWarmInk),false);
   const resting = await ink.evaluate(canvas=>canvas.toDataURL());
-  await fx.mouse.move(640,360);
-  await fx.waitForTimeout(100);
-  assert.ok(resting===await ink.evaluate(canvas=>canvas.toDataURL()));
   await fx.mouse.move(100,500);
-  await fx.waitForFunction(hasWarmInk,true);
-  await fx.waitForTimeout(900);
-  assert.ok(await fx.evaluate(hasWarmInk,true));
-  const fixedDots = canvas => canvas.frame.geometry.length === canvas.baseline.length &&
-    canvas.frame.geometry.every((v,i)=>v===canvas.baseline[i]);
-  assert.ok(await ink.evaluate(fixedDots),'Hover preserves all centres and radii');
-  assert.deepEqual(await ink.evaluate(c=>[...c.frame.palette].sort()),
-    ['#108755','#235db1','#264c7f','#c93236','#ecb20b']);
-  await fx.mouse.move(640,360);
-  await fx.waitForFunction(hasWarmInk,false);
-  await fx.waitForFunction(()=>document.querySelector('.pigments').frame.palette.size===1);
-  assert.ok(await ink.evaluate(fixedDots),'Leaving the field preserves all centres and radii');
+  await fx.waitForTimeout(350);
+  assert.ok(resting===await ink.evaluate(canvas=>canvas.toDataURL()),'Hover leaves the print untouched');
   await fx.click('#caption');
-  assert.equal(await fx.getAttribute('#caption','aria-label'),'Resume captions');
+  assert.equal(await fx.getAttribute('#caption','aria-label'),'Resume captions and animation');
   await fx.click('#caption');
-  assert.equal(await fx.getAttribute('#caption','aria-label'),'Pause captions');
+  assert.equal(await fx.getAttribute('#caption','aria-label'),'Pause captions and animation');
   await fx.evaluate(()=>document.querySelector('.model').scrollIntoView({behavior:'instant',block:'center'}));
   await fx.waitForFunction(()=> {
     const val = id=>parseFloat(document.getElementById(id).textContent);
@@ -226,24 +196,31 @@ try {
   await fx.waitForFunction(()=>document.getElementById('paper-kwh').textContent==='15.8');
   await fx.waitForTimeout(1600);
   assert.equal(await fx.textContent('#saving'),'91%');
-  console.log('Checked pigment gestures, SVG drawing, caption typing, deletion, pause, resume, animated estimates and interruption in local preview');
+  console.log('Checked automatic pigment assembly, SVG drawing, caption typing, deletion, pause, resume, animated estimates and interruption in local preview');
   await fx.close();
   const phone = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   checkPage(phone);
+  await phone.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+  await phone.clock.pauseAt(new Date('2026-01-01T00:00:05Z'));
   await phone.goto(home);
-  await phone.waitForFunction(()=>performance.now()>3000);
-  const phoneInk = await phone.evaluateHandle(()=>document.querySelector('.pigments'));
-  const warmDots = canvas => {
-    const pixels = canvas.getContext('2d').getImageData(0,680,150,164).data;
-    for (let i=0;i<pixels.length;i+=4) {
-      if (pixels[i+3]>40 && pixels[i]>pixels[i+2]) return true;
-    }
-    return false;
+  const snapshot = async ms => {
+    await phone.clock.fastForward(ms);
+    await phone.clock.runFor(40);
+    return phone.locator('.pigments').evaluate(canvas=>canvas.toDataURL());
   };
+  await phone.clock.runFor(100);
+  const forming = await snapshot(3000);
+  const settled = await snapshot(5500);
+  assert.ok(forming!==settled,'The mobile print assembles without touch');
   await phone.touchscreen.tap(55,756);
-  await phone.waitForFunction(warmDots,phoneInk,{timeout:1000});
-  await phone.waitForTimeout(1100);
-  assert.equal(await phone.evaluate(warmDots,phoneInk),false);
+  assert.ok(settled===await snapshot(600),'Touch does not restart the animation');
+  const replay = await snapshot(7200);
+  assert.ok(replay!==settled,'The next pass starts automatically');
+  await phone.locator('#caption').evaluate(el=>el.click());
+  const paused = await snapshot(400);
+  assert.ok(paused===await snapshot(600),'Pause freezes the composition');
+  await phone.locator('#caption').evaluate(el=>el.click());
+  assert.ok(paused!==await snapshot(500),'Resume continues assembly');
   await phone.close();
   const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   checkPage(basic);

@@ -9,7 +9,7 @@ export const en = {
     ['Colour in', 'natural light.', 'Our ePaper displays reflect the light around them, giving images the appearance of print.'],
     ['Still images.', 'Less power.', 'An ePaper panel holds an image without power. See how much energy that can save in a year.']
   ],
-  carousel: 'Dovery design principles', pause: 'Pause captions', play: 'Resume captions',
+  carousel: 'Dovery design principles', pause: 'Pause captions and animation', play: 'Resume captions and animation',
   about: 'About Dovery',
   intro: ['What if a display could be as quiet', 'as a page?'],
   aboutCopy: [
@@ -53,7 +53,7 @@ export const zh = {
     ['借自然光，', '呈現色彩。', '電子紙反射周圍的光線，讓影像呈現如紙上油墨般自然的色彩。'],
     ['畫面停留，', '耗電更少。', '電子紙更新後，面板無需持續供電便能保留影像。看看一年下來，可以節省多少用電。']
   ],
-  carousel: 'Dovery 設計理念', pause: '暫停輪播文字', play: '繼續輪播文字',
+  carousel: 'Dovery 設計理念', pause: '暫停文字輪播和動畫', play: '繼續文字輪播和動畫',
   about: '關於 Dovery', intro: ['如果顯示器也能像一張紙，','靜靜融入生活？'],
   aboutCopy: [
     'Dovery Design 是來自香港的設計團隊。我們設計相框、開發更新畫面的軟件，也研發將相片轉化為細小色點的影像處理技術。',
@@ -96,7 +96,7 @@ export const fr = {
     ['La couleur','au naturel.','Comme le papier imprimé, nos écrans reflètent la lumière ambiante.'],
     ['Image fixe.','Énergie réduite.','Le papier électronique conserve une image sans alimentation. Découvrez les économies possibles sur un an.']
   ],
-  carousel:'Les principes de Dovery', pause:'Suspendre les légendes', play:'Reprendre les légendes',
+  carousel:'Les principes de Dovery', pause:'Suspendre les légendes et l’animation', play:'Reprendre les légendes et l’animation',
   about:'Le studio', intro:['Et si un écran avait','la discrétion du papier ?'],
   aboutCopy:['Dovery Design est un studio de Hong Kong. Nous concevons le cadre, développons son logiciel et créons le moteur qui traduit les couleurs des photos en points d’encre.','Notre objectif est de réduire l’électricité nécessaire pour afficher une image et la quantité de papier utilisée pour la remplacer.'],
   sustainability:'Notre objectif environnemental', paperHeading:['52 affiches.','Un seul écran.'],
@@ -128,7 +128,7 @@ export const es = {
     ['El color','a la luz del día.','Nuestras pantallas reflejan la luz del entorno y dan a las imágenes el aspecto del papel impreso.'],
     ['Imagen fija.','Menos energía.','El papel electrónico conserva la imagen sin electricidad. Descubre cuánto puedes ahorrar en un año.']
   ],
-  carousel:'Principios de Dovery',pause:'Pausar textos',play:'Reanudar textos',
+  carousel:'Principios de Dovery',pause:'Pausar textos y animación',play:'Reanudar textos y animación',
   about:'El estudio',intro:['¿Y si una pantalla fuera','tan discreta como el papel?'],
   aboutCopy:['Dovery Design es un estudio de Hong Kong. Diseñamos el marco, desarrollamos el software que lo actualiza y creamos el motor de color que convierte las fotos en puntos de tinta.','Queremos reducir la electricidad necesaria para mantener una imagen a la vista y el papel que se utiliza para cambiarla.'],
   sustainability:'Nuestro objetivo ambiental',paperHeading:['52 carteles.','Una pantalla.'],
