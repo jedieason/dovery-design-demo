@@ -10,7 +10,7 @@ function estimate(changes) {
 // All three illustrations share one halftone grid. Coordinates start at
 // the bottom of the hero so the artwork grows into the available margins.
 function pigmentPrints(width,height,depth) {
-  const {sin,cos,exp,abs,max,min,hypot,PI} = Math;
+  const {sin,exp,abs,max,min,hypot} = Math;
   const clamp = n => max(0,min(1,n));
   const hill = x => exp(-x*x);
   const pitch = max(3,Math.round(width/355));
@@ -22,7 +22,7 @@ function pigmentPrints(width,height,depth) {
      3, 11,  1,  9,
     15,  7, 13,  5
   ];
-  const leaves = [], sunrise = [], peaks = [];
+  const forest = [], sunrise = [], peaks = [];
   function print(sheet,i,j,tint,layer) {
     const rank = (bayer[(j%4)*4+i%4]+.5)/16;
     const value = clamp((tint-.36*rank)/.64);
@@ -54,76 +54,49 @@ function pigmentPrints(width,height,depth) {
     });
   }
 
-  // Each sprig follows a quadratic stem. Leaves are specified by their
-  // attachment point, tip, half-width and curvature in local coordinates.
-  function sprig(start,mid,end,light,blades) {
-    const at = (t,axis) => (1-t)**2*start[axis]+2*t*(1-t)*mid[axis]+t*t*end[axis];
-    const parts = [];
-    function segment(x,y,tx,ty,r,bend,stem) {
-      const dx=tx-x, dy=ty-y;
-      const length=hypot(dx,dy);
-      parts.push({x,y,dx:dx/length,dy:dy/length,length,r,bend,stem,
-        left:min(x,tx)-r-abs(bend),right:max(x,tx)+r+abs(bend)});
+  // Stagger three stands of firs. A low clearing keeps the type in open sky.
+  const trees = [];
+  for (let k=0;k<3;k++) {
+    const spacing = min(width*.14,unit*[.021,.042,.095][k]);
+    for(let n=0;n*spacing<width+spacing;n++) {
+      const seed = 71*k+n;
+      const x = (n+.63*sample(seed+48))*spacing;
+      const u = x/width;
+      const edge = hill((u-.024)*5.4)+hill((u-.94)*5.9);
+      const base = unit*[.024+.15*edge,-.017+.073*edge,-.066][k];
+      const h = unit*(.63+.85*edge)*[.105,.169,.32][k]*(1+.61*sample(seed+92));
+      const r = h*(.225+.07*sample(seed+33));
+      trees.push({x,base,h,r,seed,k});
     }
-    for(let i=0;i<24;i++){
-      const a=i/24,b=(i+1)/24;
-      segment(at(a,0),at(a,1),at(b,0),at(b,1),.015-.007*a,0,true);
-    }
-    for(const [t,x,y,r,bend] of blades) segment(at(t,0),at(t,1),x,y,r,bend,false);
-    return {parts,light};
   }
-  const left = [
-    sprig([-.12,-.15],[.03,.4],[.53,.6],.89,[
-      [.29,-.12,.53,.101,-.04],[.36,.46,.19,.099,.062],
-      [.55,-.055,.92,.11,-.048],[.68,.69,.4,.11,.028],
-      [.84,.39,1.04,.102,-.041],[1,.85,.85,.097,-.041]
-    ]),
-    sprig([.08,-.12],[.49,.15],[.94,.13],.65,[
-      [.26,.018,.185,.067,.032],[.39,.69,-.065,.075,.04],
-      [.58,.74,.32,.075,-.048],[.79,1.056,-.055,.07,.01],
-      [1,1.29,.23,.052,-.025]
-    ])
-  ];
-  const right = [
-    sprig([-.16,-.09],[.36,.16],[.45,.69],.67,[
-      [.26,-.09,.56,.123,-.066],[.38,.55,.195,.078,.044],
-      [.55,.018,.82,.102,.048],[.66,.8,.5,.094,.032],
-      [.84,.186,.94,.092,.029],[1,.51,1.08,.107,-.044]
-    ]),
-    sprig([.09,-.16],[.55,.06],[.83,.26],.95,[
-      [.33,.7,-.07,.095,.008],[.55,.62,.39,.075,.032],
-      [.7,1.12,.052,.075,.055],[1,1.11,.49,.085,.024]
-    ])
-  ];
-  function foliage(i,x) {
-    const side = x<width/2 ? left : right;
-    const w = width*.34, h = unit*.42;
-    const stemWidth = pitch*.73/min(w,h);
-    const u = min(x,width-x)/w;
-    const branches = side.map(({parts,light})=>({
-      light, parts:parts.filter(p=>u>=p.left && u<=p.right)
-    }));
-    for(let j=0;j*pitch<1.12*h;j++){
-      const v = (j+.5)*pitch/h;
-      let tint=0;
-      for(const {parts,light} of branches) {
-        for(const p of parts) {
-          const t = ((u-p.x)*p.dx+(v-p.y)*p.dy)/p.length;
-          if(t<=0 || t>=1) continue;
-          const d = (v-p.y)*p.dx-(u-p.x)*p.dy;
-          if(p.stem) {
-            if(abs(d)<max(stemWidth,p.r)) tint=max(tint,light*.93);
-            continue;
-          }
-          const arc = sin(PI*t);
-          const off = (d-p.bend*arc)/(p.r*arc**.77);
-          if(abs(off)>=1) continue;
-          const veins = cos((t-abs(off)*.135)*PI*18);
-          const fold = off>0 ? .78 : .49;
-          tint = light*(abs(off)<.047 ? .11 : fold+.16*arc-.17*abs(off)+.11*veins);
+  function woodland(i,x) {
+    const column = trees.filter(tree=>abs(x-tree.x)<tree.r);
+    const tints = new Float32Array(Math.ceil(height/pitch));
+    const layers = new Uint8Array(tints.length);
+    for(const {x:centre,base,h,r,seed,k} of column) {
+      const offset = (x-centre)/r;
+      const side = seed+(offset<0 ? 0 : 37);
+      for(let j=max(0,Math.floor(base/pitch));j*pitch<base+h;j++) {
+        const down = (base+h-(j+.5)*pitch)/h;
+        if(down<=0) continue;
+        // Sloping boughs, broken at the tips, with mist between stands.
+        const d = abs(offset);
+        const branch = down*12-d*1.45+side+.31*noise(down*9+side);
+        const phase = branch-Math.floor(branch);
+        const spread = down**.74*(.48+.46*phase+.31*noise(side+down*18));
+        const grain = sample(i+177*j+seed);
+        if(d>max(.042,spread*(1+.36*grain))) continue;
+        const shade = .9+.24*grain+.14*offset+.12*phase;
+        const mist = clamp((1-down)*(k===2 ? 1.6 : 2.3));
+        const ink = [.38,.61,.94][k]*shade*mist;
+        if(ink>tints[j]) {
+          tints[j]=ink;
+          layers[j]=k;
         }
       }
-      if(tint>0) print(leaves,i,j,tint,clamp(v)*3);
+    }
+    for(let j=0;j<tints.length;j++) {
+      if(tints[j]) print(forest,i,j,tints[j],layers[j]*1.5);
     }
   }
 
@@ -162,7 +135,7 @@ function pigmentPrints(width,height,depth) {
 
   for(let i=0;i<cols;i++) {
     const x=(i+.5)*pitch;
-    foliage(i,x);
+    woodland(i,x);
     light(i,x);
     const levels=ridges(x/width);
     const top=max(...levels)*unit;
@@ -175,7 +148,7 @@ function pigmentPrints(width,height,depth) {
       print(peaks,i,j,tint,k);
     }
   }
-  return [leaves,sunrise,peaks];
+  return [forest,sunrise,peaks];
 }
 
 // Each grain follows its own path as the captions change.
