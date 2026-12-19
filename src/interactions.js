@@ -6,11 +6,15 @@
   const menuButton = $('.menu-toggle');
   const menu = $('#menu');
   const pageLinks = $$('#menu a');
+  const contactLink = $('.contact-link');
   const sections = pageLinks.map(link => $(link.hash));
   let ticking = false;
   function positionHeader() {
     header.classList.toggle('opaque', scrollY > 12);
-    const active = sections.findLast(section => section.getBoundingClientRect().top <= innerHeight*.36);
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    if (atEnd) contactLink.setAttribute('aria-current','location');
+    else contactLink.removeAttribute('aria-current');
+    const active = atEnd ? sections.at(-1) : sections.findLast(section => section.getBoundingClientRect().top <= innerHeight*.36);
     pageLinks.forEach((link, i) => {
       if (sections[i] === active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -65,19 +69,14 @@
   });
 
   const animateInk = pigmentField($('.pigments'), motionPreference);
-  const mark = $('.hero-mark');
   const caption = $('#caption');
-  const first = $('#caption span'), last = $('#caption em');
   const descriptions = $$('.descriptions p');
-  const gap = document.documentElement.lang === 'zh-Hant' ? '' : ' ';
-  let index = 0, timer, visible = false, paused = false;
+  let index = 0, timer, visible = false;
   let erasing = false, count = 0;
   const hold = 4800;
 
   function renderCaption() {
-    const {first:lead, last:tail} = descriptions[index].dataset;
-    first.textContent = lead.slice(0,count);
-    last.textContent = count > lead.length ? gap + tail.slice(0,count-lead.length) : '';
+    caption.textContent = descriptions[index].dataset.title.slice(0,count);
   }
   function selectCaption(next) {
     index = next;
@@ -88,8 +87,7 @@
     });
   }
   function length() {
-    const {first,last} = descriptions[index].dataset;
-    return first.length + last.length;
+    return descriptions[index].dataset.title.length;
   }
   function tick() {
     count += erasing ? -1 : 1;
@@ -104,33 +102,22 @@
     timer = setTimeout(tick, complete ? hold : count === 0 ? 220 : erasing ? 36 : 73);
   }
   function syncCaption() {
-    animateInk(!paused && visible && !document.hidden,index);
+    animateInk(visible && !document.hidden,index);
     clearTimeout(timer);
-    caption.disabled = motionPreference.matches;
-    caption.setAttribute('aria-label',paused ? caption.dataset.play : caption.dataset.pause);
     caption.classList.remove('typing');
     count = length();
     erasing = true;
     renderCaption();
-    if (!paused && visible && !document.hidden && !motionPreference.matches) {
+    if (visible && !document.hidden && !motionPreference.matches) {
       timer = setTimeout(tick,hold);
     }
   }
-  caption.addEventListener('click', () => {
-    paused = !paused;
-    syncCaption();
-  });
   motionPreference.addEventListener('change',syncCaption);
   document.addEventListener('visibilitychange',syncCaption);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     syncCaption();
   }).observe(caption);
-  // Restart the drawing when returning to the top from another section.
-  new IntersectionObserver(([entry]) => {
-    mark.classList.toggle('entered',entry.isIntersecting);
-  }).observe(mark);
-
   function swipe(target, action) {
     let start;
     target.addEventListener('touchstart', e => {
@@ -144,6 +131,7 @@
       start = null;
     }, {passive:true});
   }
+
   const photo = $('.tech-photo');
   const inspect = $('#inspect');
   function zoom(active, x = 50, y = 50) {
@@ -203,15 +191,6 @@
     clearTimeout(clearMessage);
     clearMessage = setTimeout(() => { message.textContent = ''; }, 2300);
   });
-
-  const reveals = new IntersectionObserver((entries, observer) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('entered');
-      observer.unobserve(entry.target);
-    }
-  }, {threshold:0.05});
-  $$('.reveal').forEach(element => reveals.observe(element));
 
   const changes = $('#changes');
   const savingNumber = $('#saving');

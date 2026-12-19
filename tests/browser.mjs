@@ -6,7 +6,7 @@ import {extname} from 'node:path';
 import {chromium} from 'playwright-core';
 
 const types = {'.js':'text/javascript', '.css':'text/css', '.html':'text/html',
-  '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2','.jpg':'image/jpeg'};
+  '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2','.jpg':'image/jpeg'};
 const server = createServer(async (req, res) => {
   let path = new URL(req.url, 'http://localhost').pathname;
   if (path.endsWith('/')) path += 'index.html';
@@ -49,15 +49,22 @@ try {
     await page.evaluate(()=>document.fonts.ready);
     await accessibility(page);
     for (const [width,height] of [[320,568],[667,375],[844,390],[360,800],[390,844],[430,932],[768,1024],
-      [820,990],[960,720],[980,720],[1024,768],[1280,720],[1440,900],[1920,1080]]) {
+      [820,990],[960,720],[980,720],[1024,768],[1280,720],[1440,900],[1920,1080],[2560,1080]]) {
       await page.setViewportSize({width,height});
       const result = await page.evaluate(() => {
         const rect = el => el.getBoundingClientRect();
-        const titles = [...document.querySelectorAll('#caption')].map(rect);
+        const caption = document.querySelector('#caption');
+        const initial = caption.textContent;
+        const titles = [...document.querySelectorAll('.descriptions p')].map(desc => {
+          caption.textContent = desc.dataset.title;
+          return rect(caption);
+        });
+        caption.textContent = initial;
         const clash = titles.some(box => box.right>innerWidth+1 || box.left<-1);
         const overflow = document.documentElement.scrollWidth>innerWidth;
         const menu = document.querySelector('nav');
-        const navClash = menu.offsetWidth && rect(menu).right > rect(document.querySelector('.tools')).left;
+        const navClash = menu.offsetWidth && (rect(menu).right > rect(document.querySelector('.tools')).left ||
+          rect(menu).left < rect(document.querySelector('.brand')).right);
         const mark = rect(document.querySelector('.hero-mark'));
         const copy = rect(document.querySelector('.statements'));
         const overlap = mark.bottom > copy.top || Math.abs(mark.x + mark.width/2 - innerWidth/2)>1;
@@ -75,7 +82,10 @@ try {
     }
     await page.setViewportSize({width:390,height:844});
     await accessibility(page);
-    assert.ok(await page.isDisabled('#caption'));
+    assert.equal(await page.locator('.hero button,#playback').count(),0);
+    assert.equal(await page.locator('.brand').innerText(),'');
+    assert.match(await page.locator('.brand img').getAttribute('src'), /assets\/dovery\.svg$/);
+    await page.locator('.brand img').evaluate(image=>image.decode());
     const field = page.locator('.pigments');
     // ResizeObserver must have repainted at the new device dimensions.
     await page.waitForFunction(() => {
@@ -106,7 +116,7 @@ try {
     assert.equal(await page.textContent('#saving'),'91%');
     await page.click('.model summary');
     assert.ok(await page.isVisible('.model details p'));
-    for (const i of [1,2,0]) {
+    for (const i of [1,0]) {
       await page.locator('.chapters summary').nth(i).click();
       await page.locator('.tech-photo img').nth(i).evaluate(el=>el.decode());
       await page.locator('.tech-photo img:not([aria-hidden])').and(page.locator('.tech-photo img').nth(i)).waitFor();
@@ -114,9 +124,19 @@ try {
       assert.equal(await page.getAttribute('#inspect','aria-pressed'),'true');
       await page.keyboard.press('Escape');
       assert.equal(await page.getAttribute('#inspect','aria-pressed'),'false');
+    }
+    for (const i of [1,2,0]) {
       await page.locator('.choices button').nth(i).click();
       assert.equal(await page.locator('.choices button').nth(i).getAttribute('aria-pressed'),'true');
       await page.locator('.gallery img').nth(i).evaluate(el=>el.decode());
+    }
+    assert.equal(await page.locator('#perceptone :is(button,input),.colour-launch,dialog').count(),0);
+    assert.ok(await page.isHidden('.tone canvas'));
+    assert.ok(await page.isVisible('#tone-title img'));
+    assert.ok(await page.isVisible('.tone-photo'));
+    for (const image of await page.locator('.tone img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate(el=>el.decode());
     }
     await page.click('.end a');
     await page.waitForFunction(()=>scrollY===0);
@@ -177,10 +197,7 @@ try {
   await fx.mouse.move(100,500);
   await fx.waitForTimeout(350);
   assert.ok(resting===await ink.evaluate(canvas=>canvas.toDataURL()),'Hover leaves the print untouched');
-  await fx.click('#caption');
-  assert.equal(await fx.getAttribute('#caption','aria-label'),'Resume captions and animation');
-  await fx.click('#caption');
-  assert.equal(await fx.getAttribute('#caption','aria-label'),'Pause captions and animation');
+  assert.equal(await fx.locator('.hero button,#playback').count(),0);
   await fx.evaluate(()=>document.querySelector('.model').scrollIntoView({behavior:'instant',block:'center'}));
   await fx.waitForFunction(()=> {
     const val = id=>parseFloat(document.getElementById(id).textContent);
@@ -203,7 +220,35 @@ try {
   await fx.waitForFunction(()=>document.getElementById('paper-kwh').textContent==='15.8');
   await fx.waitForTimeout(1600);
   assert.equal(await fx.textContent('#saving'),'91%');
-  console.log('Checked automatic pigment assembly, SVG drawing, caption typing, deletion, pause, resume, animated estimates and interruption in local preview');
+  const seekTone = async progress => {
+    await fx.evaluate(progress=>{
+      const section=document.querySelector('#perceptone');
+      const box=section.getBoundingClientRect();
+      const travel=box.height-section.firstElementChild.offsetHeight;
+      scrollTo({top:scrollY+box.top+travel*progress,behavior:'instant'});
+    },progress);
+    await fx.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
+  };
+  const tone=fx.locator('.tone canvas');
+  const signature=()=>tone.evaluate(c=>c.toDataURL());
+  await seekTone(0);
+  await fx.waitForFunction(()=>document.querySelector('#tone-title').style.opacity==='1');
+  await seekTone(.4);
+  assert.equal(await tone.evaluate(el=>el.style.opacity),'1');
+  const midway=await signature();
+  await seekTone(.79);
+  assert.ok(await signature()!==midway);
+  await seekTone(1);
+  assert.equal(await fx.locator('.tone-photo').evaluate(el=>el.style.opacity),'1');
+  await seekTone(.4);
+  assert.ok(await signature()===midway,'The same scroll position yields the same print in reverse');
+  await seekTone(0);
+  assert.equal(await fx.locator('#tone-title').evaluate(el=>el.style.opacity),'1');
+  assert.equal(await tone.evaluate(el=>el.style.opacity),'0');
+  await fx.emulateMedia({reducedMotion:'reduce'});
+  await fx.waitForSelector('.tone:not(.moving)');
+  assert.ok(await fx.isVisible('.tone-photo'));
+  console.log('Checked reversible PercepTone scroll, wordmark, typing, estimates and reduced motion in local preview');
   await fx.close();
   const phone = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   checkPage(phone);
@@ -239,17 +284,15 @@ try {
   assert.ok(forest===await snapshot(),'Touch leaves the print intact');
   await phone.clock.runFor(1900);
   assert.equal(await activeScene(),1);
-  const pause = () => phone.locator('#caption').evaluate(el=>el.click());
-  await pause();
+  const moving = await snapshot();
+  await phone.locator('#caption').evaluate(el=>el.click());
+  await phone.clock.runFor(750);
   assert.ok(await phoneInk.evaluate(onlyBrandBlue),'The moving dots stay blue');
-  const paused = await snapshot();
-  await phone.clock.runFor(1200);
-  assert.ok(paused===await snapshot(),'Pause freezes the transition');
-  await pause();
-  await phone.clock.runFor(3150);
+  assert.notEqual(await snapshot(),moving,'The caption does not interrupt the transition');
+  await phone.clock.runFor(2400);
   const sun = await snapshot();
   assert.equal(await activeScene(),1);
-  assert.ok(sun!==paused && sun!==forest,'Natural light gets a new print');
+  assert.ok(sun!==moving && sun!==forest,'Natural light gets a new print');
   await phone.clock.runFor(2900);
   assert.ok(await phoneInk.evaluate(onlyBrandBlue),'The mountain transition stays blue');
   await phone.clock.runFor(3300);
@@ -258,10 +301,10 @@ try {
   assert.ok(mountains!==forest && mountains!==sun,'Still images gets a new print');
   await phone.clock.runFor(4400);
   assert.ok(await phoneInk.evaluate(onlyBrandBlue),'Returning to forest keeps the same ink');
-  await phone.clock.runFor(2900);
+  await phone.clock.runFor(4400);
   assert.equal(await activeScene(),0);
   assert.ok(await snapshot()===forest,'The cycle returns to the first composition');
-  console.log('Checked the three caption-linked prints, touch, pause, resume and replay');
+  console.log('Checked the three caption-linked prints, touch and replay');
   await phone.close();
   const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   checkPage(basic);
@@ -269,6 +312,8 @@ try {
   assert.ok(await basic.isVisible('nav a'));
   assert.ok(await basic.isVisible('h1'));
   assert.ok(await basic.isVisible('.hero-mark svg'));
+  assert.ok(await basic.isVisible('#tone-title img'));
+  assert.ok(await basic.isVisible('.tone-photo'));
   await basic.click('.goal summary');
   assert.ok(await basic.isVisible('.goal details p'));
   await basic.close();

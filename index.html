@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dovery Design — Colour ePaper and sustainable display design</title>
   <meta name="description" content="Dovery Design is a Hong Kong design studio creating low-power colour ePaper displays. Explore our approach to sustainability, materials and image processing.">
-  <meta name="theme-color" content="#f8f9fa">
+  <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dovery Design — Colour ePaper and sustainable display design">
   <meta property="og:description" content="Dovery Design is a Hong Kong design studio creating low-power colour ePaper displays. Explore our approach to sustainability, materials and image processing.">
@@ -19,9 +19,8 @@
   <link rel="alternate" hreflang="fr" href="./fr/index.html">
   <link rel="alternate" hreflang="es" href="./es/index.html">
   <link rel="preload" href="./assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./site.css">
-  <noscript><style>.menu-toggle{display:none}.mobile-contact{display:none}.contact-link{display:inline-flex}@media(max-width:650px){.contact-link{display:none}.mobile-contact{display:flex}.header{position:static}.masthead{height:auto;padding-block:12px;flex-wrap:wrap}.masthead nav{display:flex;position:static;order:3;gap:12px;flex-wrap:wrap;padding:0;background:none;box-shadow:none}.masthead nav a{font-size:14px;border:0}.opening{padding-top:40px}}</style></noscript>
+  <noscript><style>.menu-toggle{display:none}.mobile-contact{display:none}.contact-link{display:inline-flex}@media(max-width:960px){.contact-link{display:none}.mobile-contact{display:flex}.header{position:static}.masthead{height:auto;padding-block:12px;flex-wrap:wrap}.masthead nav{display:flex;position:static;order:3;gap:12px;flex-wrap:wrap;padding:0;background:none;box-shadow:none}.masthead nav a{font-size:14px;border:0}.opening{padding-top:40px}}</style></noscript>
   <script src="./site.js" defer></script>
 </head>
 <body id="top">
@@ -34,11 +33,11 @@
       <a href="#sustainability">Sustainability</a>
       <a href="#technology">Technology</a>
       <a href="#work">Our work</a>
-        <a class="mobile-contact" href="#contact">Get in touch <svg class="ic diagonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+        <a class="mobile-contact" href="#contact">Get in touch</a>
       </nav>
       <div class="tools">
         <details class="lang">
-          <summary aria-label="Select language · English">EN<svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg></summary>
+          <summary aria-label="Select language — English">EN<svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg></summary>
           <div class="lang-options">
             <a href="./index.html" lang="en" hreflang="en" aria-current="page">English<span>EN</span></a>
             <a href="./zh/index.html" lang="zh-Hant" hreflang="zh-Hant">繁體中文<span>繁中</span></a>
@@ -46,7 +45,7 @@
             <a href="./es/index.html" lang="es" hreflang="es">Español<span>ES</span></a>
           </div>
         </details>
-        <a class="contact-link" href="#contact">Get in touch<svg class="ic diagonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+        <a class="contact-link" href="#contact">Get in touch</a>
         <button class="menu-toggle" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
@@ -68,32 +67,27 @@
 </svg>
 </h1>
         <div class="statements">
-          <button id="caption" type="button" data-play="Resume captions and animation" data-pause="Pause captions and animation" aria-label="Pause captions and animation" disabled>
-            <span aria-hidden="true">Design for a</span><em aria-hidden="true"> lighter world.</em>
-          </button>
+          <div id="caption" aria-hidden="true">Design for a lighter world.</div>
           <div class="descriptions">
-            <p data-first="Design for a" data-last="lighter world."><span class="sr-only">Design for a lighter world. </span>At Dovery Design, we create colour ePaper displays that use less energy and reduce the need for reprints.</p>
-            <p data-first="Colour in" data-last="natural light." aria-hidden="true"><span class="sr-only">Colour in natural light. </span>Our ePaper displays reflect the light around them, giving images the appearance of print.</p>
-            <p data-first="Still images." data-last="Less power." aria-hidden="true"><span class="sr-only">Still images. Less power. </span>An ePaper panel holds an image without power. See how much energy that can save in a year.</p>
+            <p data-title="Design for a lighter world."><span class="sr-only">Design for a lighter world. </span>At Dovery Design, we create colour ePaper displays that use less energy and reduce the need for reprints.</p>
+            <p data-title="Colour in natural light." aria-hidden="true"><span class="sr-only">Colour in natural light. </span>Our ePaper displays reflect the light around them, giving images the appearance of print.</p>
+            <p data-title="Still images. Less power." aria-hidden="true"><span class="sr-only">Still images. Less power. </span>An ePaper panel holds an image without power. See how much energy that can save in a year.</p>
           </div>
-          <a class="pill primary" href="#about">Discover Dovery<svg class="ic down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+          <a class="text-link primary" href="#about">Discover Dovery</a>
         </div>
       </div>
     </section>
     <section class="wrap spaced about" id="about">
-      <div class="about-main reveal">
-        <p class="label">About Dovery</p>
-        <h2>What if a display could be as quiet <em>as a page?</em></h2>
-      </div>
-      <div class="about-copy reveal"><p>Dovery Design is a Hong Kong studio. We design the frame, develop the software that updates it and build the colour engine that turns photographs into patterns of ink.</p><p>Our goal is to cut the electricity it takes to keep a picture in view and the paper it takes to change it.</p></div>
+      <h2>Dovery Design is a Hong Kong studio specialising in colour ePaper.</h2>
+      <div class="about-copy"><p>We design our frames, write the software that updates them and develop PercepTone®, the colour engine that turns photographs into patterns of ink.</p><p>Our goal is to cut the electricity it takes to keep a picture in view and the paper it takes to change it.</p></div>
     </section>
     <section id="sustainability" class="impact">
       <div class="canopy landscape">
         <img src="./assets/images/canopy.webp" alt="" loading="lazy">
         <div class="wrap">
-          <div class="goal reveal">
+          <div class="goal">
             <p class="label">Our environmental goal</p>
-            <h2>52 posters. <em>One display.</em></h2>
+            <h2>52 posters on one display</h2>
             <p>We want to make weekly reprints unnecessary. With one colour ePaper display, a shop can change its window every week for a year without ordering another poster.</p>
             <details>
               <summary>What if 100 shops did this? <svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
@@ -105,12 +99,11 @@
       <div class="landscape tide">
         <img src="./assets/images/tide.webp" alt="" loading="lazy">
         <div class="wrap spaced pair">
-          <div class="impact-intro reveal">
-            <p class="label">Energy use</p>
-            <h2>A year without <em>a backlight.</em></h2>
+          <div class="impact-intro">
+            <h2>Energy use over a year</h2>
             <p>A conventional LCD keeps its backlight on while a picture is visible. An ePaper panel uses energy to move pigment when the image changes, then holds it in place. The electronics can still draw standby power.</p>
           </div>
-          <div class="model reveal">
+          <div class="model">
             <h3>Annual electricity estimate</h3>
             <div class="result"><strong id="saving">97%</strong><span>less electricity in this example</span></div>
             <div class="metric"><span>LCD</span><span><span id="lcd-kwh">181.8</span> kWh / year</span></div>
@@ -130,34 +123,40 @@
       </div>
     </section>
     <section id="technology" class="wrap spaced pair tech">
-      <div class="tech-info reveal">
-        <p class="label">Technology</p>
-        <h2>A closer look <em>at ePaper.</em></h2>
+      <div class="tech-info">
+        <h2>How colour ePaper works</h2>
         <div class="chapters">
           <details name="technology" open>
-            <summary><small>01</small>Reflected light<svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
+            <summary>Reflected light<svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
             <p>Like a sheet of paper, the surface reflects the light in the room. The image softens at dusk and brightens by a window, without a backlight.</p>
           </details>
           <details name="technology">
-            <summary><small>02</small>Six base colours<svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
+            <summary>Six base colours<svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
             <p>An electric field moves particles of four different inks. The E Ink Spectra™ 6 panels we use combine them to produce six base colours, including the reds and yellows that give this bottle its amber tone.</p>
-          </details>
-          <details name="technology">
-            <summary><small>03</small>PercepTone®<svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></summary>
-            <p>We developed PercepTone® to translate a photograph into a pattern of tiny pigment dots. The eye blends them into smooth gradients, while fine details like leaves and brushstrokes stay distinct.</p>
           </details>
         </div>
       </div>
-      <div class="tech-photo stack reveal">
-        <img src="./assets/images/pigments.webp" fetchpriority="low" alt="A close view of a matte ePaper surface in a wood frame">
-        <img aria-hidden="true" src="./assets/images/iris.webp" loading="lazy" alt="Photograph of an amber perfume bottle as it appears on an ePaper panel">
-        <img aria-hidden="true" src="./assets/images/brushwork.webp" loading="lazy" alt="A painting of two figures resting beside haystacks on a wood-framed ePaper display">
-        <button id="inspect" type="button" aria-label="Magnify display detail" aria-pressed="false" hidden><svg class="ic magnify" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.4" cy="10.4" r="7.3"/><path d="M16 16l5.6 5.6M7.4 10.4h6"/><path class="vertical" d="M10.4 7.4v6"/></svg></button>
+      <div class="tech-media">
+        <div class="tech-photo stack">
+          <img src="./assets/images/pigments.webp" fetchpriority="low" alt="A close view of a matte ePaper surface in a wood frame">
+          <img aria-hidden="true" src="./assets/images/iris.webp" loading="lazy" alt="Photograph of an amber perfume bottle as it appears on an ePaper panel">
+          <button id="inspect" type="button" aria-label="Magnify display detail" aria-pressed="false" hidden><svg class="ic magnify" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.4" cy="10.4" r="7.3"/><path d="M16 16l5.6 5.6M7.4 10.4h6"/><path class="vertical" d="M10.4 7.4v6"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="tone" id="perceptone" aria-labelledby="tone-title">
+      <div class="tone-view wrap">
+        <div class="tone-stage">
+          <h2 id="tone-title"><img src="./assets/images/perceptone.png" alt="PercepTone®" width="1722" height="360" loading="lazy"></h2>
+          <canvas width="720" height="720" aria-hidden="true"></canvas>
+          <img class="tone-photo" src="./assets/images/perfume.webp" width="998" height="998" alt="An amber perfume bottle on a stone ledge in sunlight" loading="lazy">
+        </div>
+        <p>PercepTone® maps a photograph to six base colours. The spacing of red, yellow and black dots gives the glass its amber tones, from the pale highlights to the deep shadows.</p>
       </div>
     </section>
     <section id="work" class="work spaced">
       <div class="wrap">
-        <div class="project-heading reveal">
+        <div class="project-heading">
           <div>
             <p class="label">Our work</p>
             <h2>Inkoo Life</h2>
@@ -165,7 +164,7 @@
           <p>Inkoo Life is our collection of wireless colour ePaper frames. The same frame can show a seasonal campaign in a boutique or a favourite painting at home.</p>
           <a class="text-link" href="https://jedieason.github.io/inkoo-life-demo/">Visit Inkoo Life <svg class="ic diagonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
         </div>
-        <div class="gallery stack reveal">
+        <div class="gallery stack">
           <img src="./assets/images/fragrance.webp" fetchpriority="low" alt="An ePaper display showing a perfume campaign beside the bottle on a marble counter">
           <img aria-hidden="true" src="./assets/images/fashion.webp" loading="lazy" alt="A seasonal lookbook on a wooden display among clothing and accessories">
           <img aria-hidden="true" src="./assets/images/gallery.webp" loading="lazy" alt="A painting on ePaper above a wooden console in afternoon light">
@@ -181,8 +180,7 @@
   <footer id="contact" class="wrap">
     <div class="footer-main">
       <div>
-        <p class="label">Get in touch</p>
-        <h2>Let’s work <em>together.</em></h2>
+        <h2>Get in touch</h2>
         <div class="mail"><a href="mailto:info@dovery.com" class="text-link">info@dovery.com<svg class="ic diagonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
           <button id="copy" hidden class="circle" aria-label="Copy email address" data-success="Address copied" data-error="Select the address to copy it."><svg class="ic copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
           <span class="copy-message" role="status"></span>
